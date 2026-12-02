@@ -1238,7 +1238,7 @@
     const heroQuota = document.getElementById("heroXttsQuotaBadge");
     if (heroQuota) {
       if (ehGratuito) {
-        heroQuota.textContent = "💚 100% Gratuito · Sem assinatura e sem limites de cota";
+        heroQuota.textContent = "✨ Uso gratuito · Sem assinatura nem cadastro";
       } else if (ativa && totalBase > 0) {
         heroQuota.textContent = edgeGratis
           ? `🎁 Cota inicial grátis Solar: ${totalBaseFmt} chars (~${pagsXtts} pág.)`
@@ -1283,13 +1283,13 @@
 
     const engineTag = document.getElementById("engineXttsQuotaTag");
     if (engineTag) {
-      engineTag.textContent = ehGratuito ? "GRATUITO" : `${precoMilXtts} / 1k`;
+      engineTag.classList.toggle("hidden", ehGratuito);
+      if (!ehGratuito) engineTag.textContent = `${precoMilXtts} / 1k`;
     }
     const engineInline = document.getElementById("engineXttsQuotaInline");
     if (engineInline) {
       if (ehGratuito) {
-        engineInline.textContent =
-          "Uso totalmente gratuito, sem limite de cota. Ao final, você pode apoiar o projeto com uma doação opcional.";
+        engineInline.textContent = "";
       } else {
         engineInline.textContent =
           ativa && totalBase > 0
@@ -1304,13 +1304,13 @@
     }
     const engineEdgeTag = document.getElementById("engineEdgeQuotaTag");
     if (engineEdgeTag) {
-      engineEdgeTag.textContent = ehGratuito ? "GRATUITO" : edgeGratis ? "GRÁTIS" : `${precoMilEdge} / 1k`;
+      engineEdgeTag.classList.toggle("hidden", ehGratuito);
+      if (!ehGratuito) engineEdgeTag.textContent = edgeGratis ? "GRÁTIS" : `${precoMilEdge} / 1k`;
     }
     const engineEdgeInline = document.getElementById("engineEdgeQuotaInline");
     if (engineEdgeInline) {
       if (ehGratuito) {
-        engineEdgeInline.textContent =
-          "Uso totalmente gratuito, sem limite de cota. Ao final, você pode apoiar o projeto com uma doação opcional.";
+        engineEdgeInline.textContent = "";
       } else if (edgeGratis) {
         engineEdgeInline.textContent = "Conversão gratuita no sintetizador Raio, sem consumir a cota inicial.";
       } else if (ativa && totalEdge > 0) {
@@ -1367,10 +1367,10 @@
     }
     const termsDeliveryMode = document.getElementById("termsDeliveryMode");
     if (termsDeliveryMode) {
-      termsDeliveryMode.textContent = `${ehGratuito ? "gratuita " : ""}${waAtivo ? "por E-mail e WhatsApp" : "por E-mail"}`;
+      termsDeliveryMode.textContent = waAtivo ? "por E-mail e WhatsApp" : "por E-mail";
     }
     if (el.estDeliverySubtext) {
-      el.estDeliverySubtext.textContent = `Entrega ${ehGratuito ? "gratuita " : ""}${
+      el.estDeliverySubtext.textContent = `Entrega ${
         waAtivo ? "por E-mail e WhatsApp" : "por E-mail"
       } (link ativo por ${diasExpira} dias)`;
     }
@@ -1745,7 +1745,11 @@
       { pill: el.stepperItem03, badge: el.stepperBadge03, eyebrow: el.stepperEyebrow03, stateTxt: el.stepperState03, num: 3 },
     ];
 
-    const valorCurto = state.valorCalculado <= 0 ? "GRÁTIS" : formatarBRL(state.valorCalculado);
+    const valorCurto = ehModoGratuitoDoacao()
+      ? `${formatarInteiro(state.totalCaracteres)} chars`
+      : state.valorCalculado <= 0
+      ? "GRÁTIS"
+      : formatarBRL(state.valorCalculado);
     const motorCurto = ehEdgeTts() ? "Raio" : "Solar";
 
     itensStepper.forEach(({ pill, badge, eyebrow, stateTxt, num }) => {
@@ -1950,8 +1954,9 @@
     }
 
     if (el.engineXttsPriceBadge) {
+      el.engineXttsPriceBadge.classList.toggle("hidden", ehModoGratuitoDoacao());
       if (ehModoGratuitoDoacao()) {
-        el.engineXttsPriceBadge.textContent = "💚 100% Gratuito";
+        el.engineXttsPriceBadge.textContent = "";
       } else if (!temDoc) {
         const pagsR = Math.floor(restXtts / charsPorPag);
         el.engineXttsPriceBadge.textContent = restXtts > 0
@@ -1971,8 +1976,9 @@
     }
 
     if (el.engineEdgePriceBadge) {
+      el.engineEdgePriceBadge.classList.toggle("hidden", ehModoGratuitoDoacao());
       if (ehModoGratuitoDoacao()) {
-        el.engineEdgePriceBadge.textContent = "💚 100% Gratuito";
+        el.engineEdgePriceBadge.textContent = "";
       } else if (edgeGratis) {
         el.engineEdgePriceBadge.textContent = "🆓 R$ 0,00 (Grátis)";
       } else if (!temDoc) {
@@ -1999,7 +2005,7 @@
           el.quickSwitchEngineBtn.className = "shrink-0 rounded-lg border border-amber-400/55 bg-amber-500/15 px-2.5 py-1 text-[10px] font-bold text-amber-300 hover:bg-amber-400 hover:text-slate-950 transition";
           const precoTxt = xttsPreco.preco <= 0 ? "grátis na cota" : formatarBRL(xttsPreco.preco);
           el.estEngineCompareHint.textContent = ehGrat
-            ? `Prefere voz mais natural e cadenciada para leituras longas? Solar: ~${formatarDuracaoHorasMinutos(minXtts)} (Gratuito).`
+            ? `Prefere voz mais natural e cadenciada para leituras longas? Solar: ~${formatarDuracaoHorasMinutos(minXtts)}.`
             : `Prefere voz mais natural e cadenciada para leituras longas? Solar: ~${formatarDuracaoHorasMinutos(minXtts)} (${precoTxt}).`;
           el.quickSwitchEngineBtn.textContent = "Usar Solar";
         } else {
@@ -2008,7 +2014,7 @@
           el.quickSwitchEngineBtn.className = "shrink-0 rounded-lg border border-cyan-400/50 bg-cyan-500/15 px-2.5 py-1 text-[10px] font-bold text-cyan-300 hover:bg-cyan-400 hover:text-slate-950 transition";
           const precoEdgeTxt = edgePreco.preco <= 0 ? "grátis na cota" : formatarBRL(edgePreco.preco);
           el.estEngineCompareHint.textContent = ehGrat
-            ? `Prefere entrega mais rápida? Raio: ~${formatarDuracaoHorasMinutos(minEdge)} (Gratuito).`
+            ? `Prefere entrega mais rápida? Raio: ~${formatarDuracaoHorasMinutos(minEdge)}.`
             : `Prefere entrega mais rápida? Raio: ~${formatarDuracaoHorasMinutos(minEdge)} (${precoEdgeTxt}).`;
           el.quickSwitchEngineBtn.textContent = "Usar Raio";
         }
@@ -3541,12 +3547,12 @@
 
     if (ehModoGratuitoDoacao()) {
       const sug = calcularSugestaoDoacaoLocal(state.totalCaracteres, state.motorServico);
-      if (el.priceDisplay) el.priceDisplay.textContent = "GRÁTIS";
-      if (el.docPriceCount) el.docPriceCount.textContent = "GRÁTIS";
+      if (el.priceDisplay) el.priceDisplay.textContent = "Gratuito";
+      if (el.docPriceCount) el.docPriceCount.textContent = "Gratuito";
       if (el.docPriceLabel) el.docPriceLabel.textContent = "Acesso";
       if (el.summaryPriceLabel) el.summaryPriceLabel.textContent = "Acesso";
       if (el.docPriceFormulaNote) {
-        el.docPriceFormulaNote.textContent = "100% gratuito · Doação opcional";
+        el.docPriceFormulaNote.textContent = "Doação opcional";
       }
       if (el.summaryCharCountVal) {
         el.summaryCharCountVal.textContent = temDoc
@@ -3562,13 +3568,13 @@
         el.donationSuggestedNote.textContent = temDoc
           ? `Equivalente a ${formatarInteiro(sug.totalCaracteres)} caracteres (~${formatarInteiro(
               sug.paginasEquivalentes
-            )} pág.) no ${motorRotuloCurto}. Você pode doar este valor, outro valor ou usar gratuitamente.`
-          : "Serviço 100% gratuito. Envie seus arquivos para ver a sugestão proporcional em páginas, ou doe qualquer valor via PIX se quiser apoiar.";
+            )} pág.) no ${motorRotuloCurto}. Contribuição voluntária e opcional.`
+          : "Envie seus arquivos para ver uma sugestão proporcional em páginas, ou contribua com qualquer valor via PIX se quiser apoiar.";
       }
       if (el.generatePixBtn) {
         el.generatePixBtn.textContent = isEdge
-          ? "⚡ Iniciar Conversão Gratuita (Raio)"
-          : "☀️ Iniciar Conversão Gratuita (Solar)";
+          ? "⚡ Iniciar Conversão (Raio)"
+          : "☀️ Iniciar Conversão (Solar)";
         el.generatePixBtn.className = isEdge
           ? "w-full rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           : "w-full rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50";
@@ -3931,8 +3937,8 @@
         ? "text-[11px] font-semibold uppercase tracking-wider text-cyan-300"
         : "text-[11px] font-semibold uppercase tracking-wider text-amber-300";
       el.estDeliveryLabel.textContent = isEdge
-        ? "⚡ Síntese rápida Raio — entregue até"
-        : "🚀 Seu áudio será entregue até";
+        ? "⚡ Síntese rápida Raio — entrega aproximada"
+        : "🚀 Previsão aproximada de entrega";
     }
   }
 
@@ -4363,9 +4369,7 @@
         : "Pagamento confirmado!";
     }
     if (el.approvedStageSubtitle) {
-      el.approvedStageSubtitle.textContent = ehModoGratuitoDoacao()
-        ? "Seu audiobook já entrou na fila gratuita de conversão. Você pode fechar esta página com tranquilidade."
-        : "Seu pedido já entrou na fila de conversão. Você pode fechar esta página com tranquilidade.";
+      el.approvedStageSubtitle.textContent = "Seu audiobook já entrou na fila de conversão. Você pode fechar esta página com tranquilidade.";
     }
     if (el.approvedEngineLabel) {
       el.approvedEngineLabel.textContent = ehEdge
