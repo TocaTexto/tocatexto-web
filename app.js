@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * TOCATEXTO — FRONT-END APPLICATION (web_v21_00_otimizacao_cpu_animacoes)
+ * TOCATEXTO — FRONT-END APPLICATION (web_v24_00_aviso_prazo_offline)
  * ============================================================================
  * Sintetizadores de Voz Disponíveis (nomes públicos -> motores internos):
  * 1. Solar (Voz Mais Natural · interno: xttsv2): 44 vozes neurais (18 PT-BR · 26 EN),
@@ -3842,13 +3842,22 @@
     state.prazoEstimadoMinutos = minTotais;
 
     if (temDoc) {
-      const agora = new Date();
-      const entregaDate = new Date(agora.getTime() + minTotais * 60 * 1000);
-      const hh = String(entregaDate.getHours()).padStart(2, "0");
-      const mm = String(entregaDate.getMinutes()).padStart(2, "0");
-      state.horarioEntregaFormatado = `${hh}:${mm}`;
-      state.previsaoEntregaRotulo = formatarRotuloEntrega(agora, entregaDate, false);
-      state.previsaoEntregaRotuloModal = formatarRotuloEntrega(agora, entregaDate, true);
+      if (state.heartbeatOnline) {
+        const agora = new Date();
+        const entregaDate = new Date(agora.getTime() + minTotais * 60 * 1000);
+        const hh = String(entregaDate.getHours()).padStart(2, "0");
+        const mm = String(entregaDate.getMinutes()).padStart(2, "0");
+        state.horarioEntregaFormatado = `${hh}:${mm}`;
+        state.previsaoEntregaRotulo = formatarRotuloEntrega(agora, entregaDate, false);
+        state.previsaoEntregaRotuloModal = formatarRotuloEntrega(agora, entregaDate, true);
+      } else {
+        // [web_v24_00] Quando o sintetizador local está offline, não fixa horário de relógio;
+        // informa que o pedido será processado assim que o servidor estiver online e entregue em X minutos.
+        const prazoExt = formatarPrazoExtenso(minTotais);
+        state.horarioEntregaFormatado = "";
+        state.previsaoEntregaRotulo = `O seu pedido será processado assim que o servidor estiver online e, a partir daí, será entregue em ${prazoExt}.`;
+        state.previsaoEntregaRotuloModal = state.previsaoEntregaRotulo;
+      }
     } else {
       state.horarioEntregaFormatado = "--:--";
       state.previsaoEntregaRotulo = "Aguardando documento...";
@@ -3925,9 +3934,17 @@
     }
 
     if (el.estDeliveryClock) {
-      el.estDeliveryClock.textContent = temDoc
-        ? `${state.previsaoEntregaRotulo} (~${formatarDuracaoHorasMinutos(minTotais)})`
-        : "Aguardando documento...";
+      if (!temDoc) {
+        el.estDeliveryClock.className = "mt-0.5 font-mono text-xl font-extrabold text-white";
+        el.estDeliveryClock.textContent = "Aguardando documento...";
+      } else if (!state.heartbeatOnline) {
+        // [web_v24_00] Exibe aviso claro de processamento pós-online com o prazo em minutos
+        el.estDeliveryClock.className = "mt-1 text-xs sm:text-sm font-semibold leading-relaxed text-white";
+        el.estDeliveryClock.textContent = `O seu pedido será processado assim que o servidor estiver online e, a partir daí, será entregue em ${formatarPrazoExtenso(minTotais)}.`;
+      } else {
+        el.estDeliveryClock.className = "mt-0.5 font-mono text-xl font-extrabold text-white";
+        el.estDeliveryClock.textContent = `${state.previsaoEntregaRotulo} (~${formatarDuracaoHorasMinutos(minTotais)})`;
+      }
     }
     if (el.estDeliveryBox && el.estDeliveryLabel) {
       el.estDeliveryBox.className = isEdge
@@ -4061,6 +4078,7 @@
         prazo_estimado_minutos: state.prazoEstimadoMinutos,
         horario_estimado_entrega: state.horarioEntregaFormatado,
         previsao_entrega_rotulo: state.previsaoEntregaRotuloModal,
+        sintetizador_online_no_envio: Boolean(state.heartbeatOnline),
         link_dias_expira: CONFIG_COMERCIAL.COM_LINK_DIAS_EXPIRA,
       },
     };
@@ -4378,14 +4396,51 @@
     }
 
     const prazoMin = Number(ped.prazos?.prazo_estimado_minutos || state.prazoEstimadoMinutos || (ehEdge ? 2 : 15));
-    if (el.approvedWaitDuration) {
-      el.approvedWaitDuration.textContent = formatarPrazoExtenso(prazoMin);
-    }
-    if (el.approvedEtaText) {
-      const rotulo =
-        ped.prazos?.previsao_entrega_rotulo ||
-        (ped.prazos?.horario_estimado_entrega ? `hoje às ${ped.prazos.horario_estimado_entrega}` : "--");
-      el.approvedEtaText.textContent = rotulo;
+    const prazoExtModal = formatarPrazoExtenso(prazoMin);
+    const rotuloSalvo = String(ped.prazos?.previsao_entrega_rotulo || "").trim();
+    const estavaOfflineNoPedido =
+      ped.prazos?.sintetizador_online_no_envio === false ||
+      (!state.heartbeatOnline && ped.prazos?.sintetizador_online_no_envio !== true) ||
+      rotuloSalvo.toLowerCase().includes("assim que o servidor estiver online");
+
+    if (estavaOfflineNoPedido) {
+      if (el.approvedHeadlineText) {
+        el.approvedHeadlineText.innerHTML = "";
+        el.approvedHeadlineText.append("O seu pedido será processado assim que o servidor estiver online e, a partir daí, será entregue em ");
+        const spanWait = document.createElement("span");
+        spanWait.id = "approvedWaitDuration";
+        spanWait.className = "text-amber-300";
+        spanWait.textContent = prazoExtModal;
+        el.approvedHeadlineText.append(spanWait, ".");
+        el.approvedWaitDuration = spanWait;
+      } else if (el.approvedWaitDuration) {
+        el.approvedWaitDuration.textContent = prazoExtModal;
+      }
+      if (el.approvedEtaRow) {
+        el.approvedEtaRow.classList.add("hidden");
+      }
+    } else {
+      if (el.approvedHeadlineText) {
+        el.approvedHeadlineText.innerHTML = "";
+        el.approvedHeadlineText.append("Verifique seu e-mail em aproximadamente ");
+        const spanWait = document.createElement("span");
+        spanWait.id = "approvedWaitDuration";
+        spanWait.className = "text-amber-300";
+        spanWait.textContent = prazoExtModal;
+        el.approvedHeadlineText.append(spanWait);
+        el.approvedWaitDuration = spanWait;
+      } else if (el.approvedWaitDuration) {
+        el.approvedWaitDuration.textContent = prazoExtModal;
+      }
+      if (el.approvedEtaRow) {
+        el.approvedEtaRow.classList.remove("hidden");
+      }
+      if (el.approvedEtaText) {
+        const rotulo =
+          rotuloSalvo ||
+          (ped.prazos?.horario_estimado_entrega ? `hoje às ${ped.prazos.horario_estimado_entrega}` : "--");
+        el.approvedEtaText.textContent = rotulo;
+      }
     }
     if (el.approvedEmailDisplay) {
       el.approvedEmailDisplay.textContent = ped.cliente?.email || (el.clientEmail?.value || "").trim() || "--";
@@ -5663,7 +5718,9 @@
     el.simulatePixApprovedBtn = document.getElementById("simulatePixApprovedBtn");
     el.downloadOrderJsonBtn = document.getElementById("downloadOrderJsonBtn");
     el.approvedEngineLabel = document.getElementById("approvedEngineLabel");
+    el.approvedHeadlineText = document.getElementById("approvedHeadlineText");
     el.approvedWaitDuration = document.getElementById("approvedWaitDuration");
+    el.approvedEtaRow = document.getElementById("approvedEtaRow");
     el.approvedEtaText = document.getElementById("approvedEtaText");
     el.approvedEmailDisplay = document.getElementById("approvedEmailDisplay");
     el.approvedQuotaSummary = document.getElementById("approvedQuotaSummary");
