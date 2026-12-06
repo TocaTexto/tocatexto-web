@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * TOCATEXTO — FRONT-END APPLICATION (web_v24_00_aviso_prazo_offline)
+ * TOCATEXTO — FRONT-END APPLICATION (web_v24_01_aviso_prazo_offline)
  * ============================================================================
  * Sintetizadores de Voz Disponíveis (nomes públicos -> motores internos):
  * 1. Solar (Voz Mais Natural · interno: xttsv2): 44 vozes neurais (18 PT-BR · 26 EN),
@@ -3855,7 +3855,7 @@
         // informa que o pedido será processado assim que o servidor estiver online e entregue em X minutos.
         const prazoExt = formatarPrazoExtenso(minTotais);
         state.horarioEntregaFormatado = "";
-        state.previsaoEntregaRotulo = `O seu pedido será processado assim que o servidor estiver online e, a partir daí, será entregue em ${prazoExt}.`;
+        state.previsaoEntregaRotulo = `O seu pedido será processado assim que o servidor estiver online e, a partir daí, será entregue em aproximadamente ${prazoExt}.`;
         state.previsaoEntregaRotuloModal = state.previsaoEntregaRotulo;
       }
     } else {
@@ -3940,7 +3940,7 @@
       } else if (!state.heartbeatOnline) {
         // [web_v24_00] Exibe aviso claro de processamento pós-online com o prazo em minutos
         el.estDeliveryClock.className = "mt-1 text-xs sm:text-sm font-semibold leading-relaxed text-white";
-        el.estDeliveryClock.textContent = `O seu pedido será processado assim que o servidor estiver online e, a partir daí, será entregue em ${formatarPrazoExtenso(minTotais)}.`;
+        el.estDeliveryClock.textContent = `O seu pedido será processado assim que o servidor estiver online e, a partir daí, será entregue em aproximadamente ${formatarPrazoExtenso(minTotais)}.`;
       } else {
         el.estDeliveryClock.className = "mt-0.5 font-mono text-xl font-extrabold text-white";
         el.estDeliveryClock.textContent = `${state.previsaoEntregaRotulo} (~${formatarDuracaoHorasMinutos(minTotais)})`;
@@ -4406,7 +4406,7 @@
     if (estavaOfflineNoPedido) {
       if (el.approvedHeadlineText) {
         el.approvedHeadlineText.innerHTML = "";
-        el.approvedHeadlineText.append("O seu pedido será processado assim que o servidor estiver online e, a partir daí, será entregue em ");
+        el.approvedHeadlineText.append("O seu pedido será processado assim que o servidor estiver online e, a partir daí, será entregue em aproximadamente ");
         const spanWait = document.createElement("span");
         spanWait.id = "approvedWaitDuration";
         spanWait.className = "text-amber-300";
