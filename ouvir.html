@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Ouvir Audiobook — TocaTexto</title>
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <script src="https://cdn.tailwindcss.com" referrerpolicy="no-referrer"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Estilos específicos do Player TocaTexto (web_v26_00_player_web_progresso)
+       Respeita invariantes do projeto: zero backdrop-filter, zero animação fora do compositor,
+       color-scheme light/dark + fallback de range slider sem accent-color. */
+    .player-card {
+      background-color: rgba(13, 20, 38, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 44px -14px rgba(2, 6, 23, 0.78), 0 4px 14px -4px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .player-btn-ctrl {
+      min-block-size: 44px;
+      min-inline-size: 44px;
+      transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .player-btn-ctrl:active {
+      transform: scale(0.96);
+    }
+
+    .player-btn-play {
+      min-block-size: 60px;
+      min-inline-size: 60px;
+      background-color: var(--brand-accent);
+      color: #020617;
+      transition: transform 0.14s ease, opacity 0.15s ease;
+    }
+
+    .player-btn-play:hover {
+      opacity: 0.93;
+    }
+
+    .player-btn-play:active {
+      transform: scale(0.96);
+    }
+
+    .speed-btn {
+      min-block-size: 36px;
+      min-inline-size: 44px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .speed-btn[aria-pressed="true"] {
+      background-color: var(--brand-accent);
+      border-color: var(--brand-accent);
+      color: #020617;
+      font-weight: 700;
+    }
+
+    @media (pointer: coarse) {
+      .speed-btn {
+        min-block-size: 44px;
+      }
+    }
+
+    :where(a:any-link, button, input[type="range"]):focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Slider de progresso acessível com accent-color + fallback para navegadores sem suporte */
+    .player-seek {
+      inline-size: 100%;
+      block-size: 28px;
+      cursor: pointer;
+      accent-color: var(--brand-accent);
+    }
+
+    @supports not (accent-color: auto) {
+      .player-seek {
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+      }
+
+      .player-seek::-webkit-slider-runnable-track {
+        inline-size: 100%;
+        block-size: 8px;
+        border-radius: 999px;
+        background: linear-gradient(
+          to right,
+          var(--brand-accent) var(--progress, 0%),
+          rgba(148, 163, 184, 0.35) var(--progress, 0%)
+        );
+      }
+
+      .player-seek::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        inline-size: 18px;
+        block-size: 18px;
+        border-radius: 50%;
+        background: var(--brand-accent);
+        margin-block-start: -5px;
+      }
+
+      .player-seek::-moz-range-track {
+        inline-size: 100%;
+        block-size: 8px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.35);
+      }
+
+      .player-seek::-moz-range-progress {
+        block-size: 8px;
+        border-radius: 999px;
+        background: var(--brand-accent);
+      }
+
+      .player-seek::-moz-range-thumb {
+        inline-size: 18px;
+        block-size: 18px;
+        border: none;
+        border-radius: 50%;
+        background: var(--brand-accent);
+      }
+    }
+
+    /* Adaptação ao modo claro seguindo a paleta do site principal */
+    @media (prefers-color-scheme: light) {
+      .player-card {
+        background-color: rgba(255, 255, 255, 0.92);
+        border-color: rgba(15, 23, 42, 0.12);
+        box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.14), 0 3px 8px -2px rgba(15, 23, 42, 0.06);
+      }
+
+      .player-btn-play {
+        color: #ffffff;
+      }
+
+      .speed-btn[aria-pressed="true"] {
+        color: #ffffff;
+      }
+
+      .player-surface-soft {
+        background-color: #f8fafc !important;
+        border-color: #cbd5e1 !important;
+        color: #1e293b !important;
+      }
+
+      .player-text-primary {
+        color: #0f172a !important;
+      }
+
+      .player-text-secondary {
+        color: #475569 !important;
+      }
+
+      .player-divider {
+        border-color: rgba(15, 23, 42, 0.10) !important;
+      }
+
+      .player-status-pill {
+        background-color: #ecfdf5 !important;
+        border-color: #6ee7b7 !important;
+        color: #065f46 !important;
+      }
+
+      .player-status-pill[data-tone="warn"] {
+        background-color: #fffbeb !important;
+        border-color: #fcd34d !important;
+        color: #92400e !important;
+      }
+    }
+  </style>
+</head>
+<body data-engine="xttsv2" class="aurora-page min-h-screen flex flex-col bg-slate-950 text-slate-100 antialiased selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- FUNDO AURORA ESTÁTICO LEVE -->
+  <div class="aurora-backdrop" aria-hidden="true">
+    <div class="aurora-layer aurora-layer-xtts">
+      <div class="aurora-frame aurora-frame-a"></div>
+    </div>
+    <div class="aurora-layer aurora-layer-edge">
+      <div class="aurora-frame aurora-frame-a"></div>
+    </div>
+  </div>
+
+  <a href="#mainContent" class="skip-link visually-hidden">Pular para o player de áudio</a>
+
+  <!-- CABEÇALHO ENXUTO -->
+  <header class="relative z-20 border-b border-slate-800/80 bg-slate-950/90">
+    <div class="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <a href="./" class="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-none">
+        <div class="engine-brand-icon flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-md shadow-amber-500/20 sm:h-9 sm:w-9" aria-hidden="true">
+          <img src="icons/icon-192x192.png" alt="" class="h-full w-full object-contain" />
+        </div>
+        <div class="min-w-0">
+          <span class="block truncate text-base font-extrabold tracking-tight text-white player-text-primary">TocaTexto</span>
+          <span class="hidden text-[11px] text-slate-400 player-text-secondary sm:block">Player com progresso salvo</span>
+        </div>
+      </a>
+
+      <a
+        href="./"
+        class="inline-flex min-h-[38px] items-center rounded-lg border border-slate-700/80 bg-slate-900/80 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-amber-400/60 hover:text-white player-surface-soft"
+      >
+        Converter outro texto →
+      </a>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main id="mainContent" tabindex="-1" class="relative z-10 flex flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
+    <div class="w-full max-w-xl">
+
+      <!-- CARD DO PLAYER ATIVO -->
+      <section id="playerCard" class="player-card rounded-2xl p-5 sm:p-7" aria-labelledby="audioTitle">
+        <!-- Cabeçalho do audiobook -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="engineBadge" class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
+            ☀️ Sintetizador Solar
+          </span>
+          <span id="expiryBadge" class="hidden text-[11px] font-medium text-slate-400 player-text-secondary"></span>
+        </div>
+
+        <h1 id="audioTitle" class="mt-3 break-words text-xl font-extrabold tracking-tight text-white player-text-primary sm:text-2xl">
+          Seu Audiobook TocaTexto
+        </h1>
+
+        <!-- Linha única de estado do progresso (discreta, sem flood) -->
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p
+            id="progressStatus"
+            role="status"
+            aria-live="polite"
+            class="player-status-pill inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300"
+          >
+            ✓ Progresso salvo automaticamente neste navegador
+          </p>
+          <button
+            id="restartBtn"
+            type="button"
+            class="hidden min-h-[32px] rounded-lg px-2 py-1 text-xs font-semibold text-slate-400 underline decoration-slate-600 underline-offset-2 transition hover:text-white player-text-secondary"
+          >
+            Do início
+          </button>
+        </div>
+
+        <!-- Elemento <audio> real (preload metadata p/ ler duração e restaurar minuto sem baixar tudo antes do play) -->
+        <audio id="audioEl" preload="metadata" playsinline></audio>
+
+        <!-- Barra de progresso + tempos -->
+        <div class="mt-6">
+          <label for="seekSlider" class="visually-hidden">Posição da reprodução do audiobook</label>
+          <input
+            id="seekSlider"
+            type="range"
+            min="0"
+            max="100"
+            step="0.1"
+            value="0"
+            disabled
+            class="player-seek"
+            aria-label="Posição da reprodução"
+            aria-valuetext="00:00"
+          />
+          <div class="mt-1 flex items-center justify-between font-mono text-xs font-semibold text-slate-400 player-text-secondary">
+            <span id="currentTimeText">00:00</span>
+            <span id="durationText">--:--</span>
+          </div>
+        </div>
+
+        <!-- Controles principais de reprodução -->
+        <div class="mt-5 flex items-center justify-center gap-4 sm:gap-6">
+          <button
+            id="back15Btn"
+            type="button"
+            disabled
+            aria-label="Voltar 15 segundos"
+            class="player-btn-ctrl player-surface-soft inline-flex items-center justify-center gap-1 rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 text-xs font-bold text-slate-200 hover:border-slate-500 disabled:opacity-45"
+          >
+            <span aria-hidden="true">↺</span>
+            <span>15s</span>
+          </button>
+
+          <button
+            id="playPauseBtn"
+            type="button"
+            disabled
+            aria-label="Reproduzir audiobook"
+            class="player-btn-play inline-flex items-center justify-center rounded-full shadow-lg shadow-amber-500/20 disabled:opacity-45"
+          >
+            <svg id="playIcon" class="h-7 w-7 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6,4 20,12 6,20" />
+            </svg>
+            <svg id="pauseIcon" class="hidden h-7 w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
+          </button>
+
+          <button
+            id="fwd15Btn"
+            type="button"
+            disabled
+            aria-label="Avançar 15 segundos"
+            class="player-btn-ctrl player-surface-soft inline-flex items-center justify-center gap-1 rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 text-xs font-bold text-slate-200 hover:border-slate-500 disabled:opacity-45"
+          >
+            <span>15s</span>
+            <span aria-hidden="true">↻</span>
+          </button>
+        </div>
+
+        <!-- Controle de velocidade (também memorizado) -->
+        <div class="mt-6 border-t border-slate-800/90 pt-4 player-divider">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="speedLabel" class="text-xs font-semibold text-slate-400 player-text-secondary">Velocidade</span>
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-labelledby="speedLabel">
+              <button type="button" class="speed-btn player-surface-soft rounded-lg border border-slate-700/80 bg-slate-900/70 px-2.5 text-xs font-semibold text-slate-200" data-rate="0.75" aria-pressed="false">0.75x</button>
+              <button type="button" class="speed-btn player-surface-soft rounded-lg border border-slate-700/80 bg-slate-900/70 px-2.5 text-xs font-semibold text-slate-200" data-rate="1" aria-pressed="true">1x</button>
+              <button type="button" class="speed-btn player-surface-soft rounded-lg border border-slate-700/80 bg-slate-900/70 px-2.5 text-xs font-semibold text-slate-200" data-rate="1.25" aria-pressed="false">1.25x</button>
+              <button type="button" class="speed-btn player-surface-soft rounded-lg border border-slate-700/80 bg-slate-900/70 px-2.5 text-xs font-semibold text-slate-200" data-rate="1.5" aria-pressed="false">1.5x</button>
+              <button type="button" class="speed-btn player-surface-soft rounded-lg border border-slate-700/80 bg-slate-900/70 px-2.5 text-xs font-semibold text-slate-200" data-rate="1.75" aria-pressed="false">1.75x</button>
+              <button type="button" class="speed-btn player-surface-soft rounded-lg border border-slate-700/80 bg-slate-900/70 px-2.5 text-xs font-semibold text-slate-200" data-rate="2" aria-pressed="false">2x</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra de download + dica curta de 1 frase -->
+        <div class="mt-5 flex flex-col gap-3 border-t border-slate-800/90 pt-4 player-divider">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <a
+              id="downloadBtn"
+              href="#"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-4 py-2 text-xs font-bold text-slate-100 transition hover:border-amber-400/70 hover:text-white player-surface-soft"
+            >
+              <span aria-hidden="true">⬇️</span>
+              <span>Baixar arquivo MP3</span>
+            </a>
+            <span id="orderIdPill" class="hidden font-mono text-[11px] text-slate-500 player-text-secondary"></span>
+          </div>
+
+          <p class="text-[11px] leading-relaxed text-slate-400 player-text-secondary">
+            Seu progresso fica salvo neste aparelho. Se abriu dentro do app de e-mail, prefira <strong class="font-semibold text-slate-200 player-text-primary">Abrir no navegador</strong> para manter salvo · Baixe o MP3 para ouvir offline após 7 dias.
+          </p>
+        </div>
+      </section>
+
+      <!-- CARD DE ERRO / LINK EXPIRADO OU INVÁLIDO -->
+      <section id="errorCard" class="player-card hidden rounded-2xl p-6 text-center sm:p-8" aria-labelledby="errorTitle" role="alert">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-xl" aria-hidden="true">
+          🎧
+        </div>
+        <h1 id="errorTitle" class="mt-4 text-lg font-extrabold text-white player-text-primary sm:text-xl">
+          Áudio indisponível neste link
+        </h1>
+        <p id="errorDesc" class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-300 player-text-secondary">
+          Os links temporários ficam disponíveis por 7 dias. Se você já baixou o MP3 ou recebeu o anexo no e-mail, o arquivo continua salvo no seu dispositivo.
+        </p>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <a
+            id="errorDownloadFallback"
+            href="#"
+            rel="noopener noreferrer"
+            class="hidden min-h-[44px] items-center justify-center rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-bold text-slate-100 hover:border-amber-400/70 player-surface-soft"
+          >
+            ⬇️ Tentar baixar MP3 direto
+          </a>
+          <a
+            href="./"
+            class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-amber-400 px-5 py-2.5 text-xs font-extrabold text-slate-950 transition hover:bg-amber-300"
+          >
+            Fazer nova conversão
+          </a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- RODAPÉ MINIMALISTA -->
+  <footer class="relative z-10 border-t border-slate-800/80 bg-slate-950/90 py-4 text-center text-[11px] text-slate-400 player-text-secondary">
+    <div class="mx-auto max-w-2xl px-4">
+      TocaTexto — Você envia o texto. A gente dá o play.
+    </div>
+  </footer>
+
+  <script src="ouvir.js"></script>
+</body>
+</html>

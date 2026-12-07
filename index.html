@@ -9,16 +9,21 @@
   <meta name="description" content="Transforme apostilas, livros e artigos (PDF, DOCX, TXT, MD) em audiobooks MP3 ou ZIP definitivos. Escolha entre as vozes Solar (natural) e Raio (rápida) em Português e Inglês, sem assinatura e entrega direta por e-mail." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://tocatexto-web.vercel.app/" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f59e0b'/%3E%3Cpolygon points='24,18 24,46 48,32' fill='%23020617'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="pt_BR" />
   <meta property="og:site_name" content="TocaTexto" />
   <meta property="og:url" content="https://tocatexto-web.vercel.app/" />
   <meta property="og:title" content="TocaTexto — Você envia o texto. A gente dá o play." />
   <meta property="og:description" content="Transforme apostilas, livros e artigos (PDF e DOCX) em audiobooks MP3 definitivos. Vozes Solar e Raio em Português e Inglês, sem assinatura." />
+  <meta property="og:image" content="https://tocatexto-web.vercel.app/icons/icon-512x512.png" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="TocaTexto — Você envia o texto. A gente dá o play." />
   <meta name="twitter:description" content="Transforme apostilas, livros e artigos (PDF e DOCX) em audiobooks MP3 definitivos. Vozes Solar e Raio em Português e Inglês, sem assinatura." />
+  <meta name="twitter:image" content="https://tocatexto-web.vercel.app/icons/icon-512x512.png" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -34,6 +39,54 @@
       "price": "0",
       "priceCurrency": "BRL"
     }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Como transformar um PDF ou apostila em audiobook MP3 grátis?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Envie seu arquivo PDF, DOCX, TXT ou Markdown no TocaTexto, escolha a voz e a velocidade desejada e informe seu e-mail. O sistema limpa cabeçalhos, rodapés e numeração de páginas automaticamente e envia o audiobook em MP3 ou ZIP por capítulos, sem assinatura."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Qual a diferença entre os sintetizadores Solar e Raio?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "O Solar utiliza síntese neural (XTTSv2) com entonação mais natural e 44 opções de vozes em Português e Inglês. O Raio utiliza síntese rápida (Edge TTS) com 12 vozes em Português e Inglês, ideal para receber o áudio em menos tempo."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Funciona com PDF escaneado ou livro protegido?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "O TocaTexto processa documentos com camada de texto selecionável. PDFs compostos apenas por imagens escaneadas (sem texto selecionável) são identificados automaticamente antes do envio."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Preciso instalar aplicativo ou pagar assinatura para ouvir?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Não. Você recebe o link por e-mail para ouvir direto no navegador (salvando automaticamente onde parou) ou baixar o MP3/ZIP definitivo para ouvir offline em qualquer aparelho, gratuitamente e com doação opcional via PIX."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Meus arquivos e dados estão protegidos pela LGPD?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sim. Conforme a LGPD, seus arquivos e dados de contato são tratados com segurança exclusivamente para gerar e entregar o audiobook solicitado, sem compartilhamento com terceiros."
+        }
+      }
+    ]
   }
   </script>
   <script src="https://cdn.tailwindcss.com" referrerpolicy="no-referrer"></script>
@@ -75,8 +128,8 @@
   <header id="siteTopHeader" class="relative md:sticky md:top-0 z-40 border-b border-slate-800/80 bg-slate-950/90">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6 sm:py-3">
       <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
-        <div id="headerBrandIcon" class="engine-brand-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 font-extrabold text-sm text-slate-950 shadow-lg shadow-amber-500/20 sm:h-10 sm:w-10 sm:text-lg" aria-hidden="true">
-          ▶
+        <div id="headerBrandIcon" class="engine-brand-icon flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-lg shadow-amber-500/20 sm:h-10 sm:w-10" aria-hidden="true">
+          <img src="icons/icon-192x192.png" alt="" class="h-full w-full object-contain" />
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
@@ -1008,7 +1061,7 @@
               <span class="engine-req-badge shrink-0 rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-amber-300">Obrigatório</span>
             </div>
             <p id="clientEmailHint" class="mb-1.5 text-[11px] text-slate-400">
-              Enviamos um link de download direto (disponível por 7 dias) e, para arquivos de até 15 MB, o áudio também vai anexado no próprio e-mail.
+              Enviamos um link para ouvir no navegador (salvando onde você parou) ou baixar o arquivo por 7 dias; até 15 MB, o áudio também vai anexado.
             </p>
             <input
               id="clientEmail"
@@ -1140,10 +1193,11 @@
                 <strong class="text-white">Li e concordo com os Termos e Condições de Uso do TocaTexto (Obrigatório):</strong>
                 <span class="block mt-1 text-slate-400">
                   1. <strong>Natureza Tecnológica:</strong> Conversão por síntese neural de voz (sintetizadores Solar ou Raio), sujeita a variações pontuais de entonação e siglas.<br />
-                  2. <strong>Responsabilidade do Conteúdo:</strong> Declaro possuir titularidade ou fazer uso privado para estudo pessoal (art. 46, Lei 9.610/98).<br />
+                  2. <strong>Responsabilidade do Conteúdo:</strong> Declaro possuir titularidade ou fazer uso privado (art. 46, Lei 9.610/98).<br />
                   3. <strong>Prazo e Validade:</strong> Entrega assíncrona <span id="termsDeliveryMode">por E-mail</span> no prazo estimado. Link de download ativo por <span id="termsLinkDias">7</span> dias.<br />
-                  <span id="termsItem4Gratuito">4. <strong>Serviço Gratuito e Doação Voluntária:</strong> O TocaTexto é disponibilizado gratuitamente, sem cobrança, taxa ou vínculo comercial. Eventuais contribuições via PIX são doações espontâneas, opcionais e incondicionais de apoio à manutenção do projeto, não configurando compra, venda ou contratação remunerada de serviço.</span>
-                  <span id="termsItem4Comercial" class="hidden">4. <strong>Produtos Digitais:</strong> Serviço sob demanda imediata (<span id="termsPricingDetail">cota inicial gratuita por caracteres compartilhada entre os sintetizadores de voz — <span id="termsQuotaChars">20.000</span> caracteres (~10 páginas) no Solar ou 10.000 caracteres (~5 páginas) no Raio — e pagamento via PIX no excedente, mín. R$ 1,00</span>), sem cancelamento após confirmação.</span>
+                  <span id="termsItem4Gratuito">4. <strong>Serviço Gratuito e Doação:</strong> O serviço é gratuito, não configura serviço comercial e você pode doar via PIX se desejar.</span>
+                  <span id="termsItem4Comercial" class="hidden">4. <strong>Produtos Digitais:</strong> Serviço sob demanda imediata (<span id="termsPricingDetail">cota inicial gratuita por caracteres compartilhada entre os sintetizadores de voz — <span id="termsQuotaChars">20.000</span> caracteres (~10 páginas) no Solar ou 10.000 caracteres (~5 páginas) no Raio — e pagamento via PIX no excedente, mín. R$ 1,00</span>), sem cancelamento após confirmação.</span><br />
+                  5. <strong>Privacidade (LGPD):</strong> Conforme a LGPD, seus dados e arquivos têm total segurança, são usados apenas para gerar e entregar seu audiobook e não serão compartilhados com terceiros.
                 </span>
               </span>
             </label>
@@ -1258,6 +1312,44 @@
       </aside>
 
     </div>
+
+    <!-- PERGUNTAS FREQUENTES (FAQ SEO) -->
+    <section id="faqSection" aria-labelledby="faqHeading" class="mt-10 rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 sm:p-7">
+      <div class="mb-4 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+        <h2 id="faqHeading" class="text-base font-extrabold tracking-tight text-white sm:text-lg">Perguntas Frequentes</h2>
+        <p class="text-xs text-slate-400">Dúvidas rápidas sobre conversão de PDF, DOCX e áudio offline</p>
+      </div>
+      <div class="grid gap-2.5 md:grid-cols-2">
+        <details class="group rounded-xl border border-slate-800/90 bg-slate-950/60 px-4 py-3 text-xs">
+          <summary class="cursor-pointer list-none font-semibold text-slate-200 flex items-center justify-between gap-2">
+            <span>Como transformar um PDF ou apostila em audiobook MP3 grátis?</span>
+            <span class="text-amber-400 transition group-open:rotate-45" aria-hidden="true">+</span>
+          </summary>
+          <p class="mt-2 leading-relaxed text-slate-400">Envie seu arquivo PDF, DOCX, TXT ou MD acima, escolha o sintetizador, a voz e a velocidade e informe seu e-mail. O TocaTexto limpa cabeçalhos, rodapés e numeração de páginas e envia o MP3 (ou ZIP por capítulos) pronto para ouvir offline.</p>
+        </details>
+        <details class="group rounded-xl border border-slate-800/90 bg-slate-950/60 px-4 py-3 text-xs">
+          <summary class="cursor-pointer list-none font-semibold text-slate-200 flex items-center justify-between gap-2">
+            <span>Qual a diferença entre os sintetizadores Solar e Raio?</span>
+            <span class="text-amber-400 transition group-open:rotate-45" aria-hidden="true">+</span>
+          </summary>
+          <p class="mt-2 leading-relaxed text-slate-400">O <strong class="text-amber-300">Solar</strong> usa síntese neural (XTTSv2) com voz mais natural e 44 vozes em Português e Inglês. O <strong class="text-cyan-300">Raio</strong> usa síntese rápida (Edge TTS) com 12 vozes, ideal para receber o audiobook em menos tempo.</p>
+        </details>
+        <details class="group rounded-xl border border-slate-800/90 bg-slate-950/60 px-4 py-3 text-xs">
+          <summary class="cursor-pointer list-none font-semibold text-slate-200 flex items-center justify-between gap-2">
+            <span>Funciona com PDF escaneado ou apostila de concurso?</span>
+            <span class="text-amber-400 transition group-open:rotate-45" aria-hidden="true">+</span>
+          </summary>
+          <p class="mt-2 leading-relaxed text-slate-400">Funciona com apostilas, livros, leis e artigos em PDF ou Word que tenham texto selecionável. PDFs formados apenas por imagens escaneadas são detectados na pré-leitura do navegador.</p>
+        </details>
+        <details class="group rounded-xl border border-slate-800/90 bg-slate-950/60 px-4 py-3 text-xs">
+          <summary class="cursor-pointer list-none font-semibold text-slate-200 flex items-center justify-between gap-2">
+            <span>Preciso instalar app? Meus dados ficam seguros (LGPD)?</span>
+            <span class="text-amber-400 transition group-open:rotate-45" aria-hidden="true">+</span>
+          </summary>
+          <p class="mt-2 leading-relaxed text-slate-400">Não precisa de aplicativo nem assinatura: pelo link do e-mail você ouve direto no navegador (salvando onde parou) ou baixa o MP3/ZIP definitivo. Conforme a LGPD, seus arquivos e dados têm total segurança e nunca são compartilhados com terceiros.</p>
+        </details>
+      </div>
+    </section>
   </main>
 
 
