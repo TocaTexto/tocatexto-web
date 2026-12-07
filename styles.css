@@ -1127,7 +1127,31 @@ body[data-engine="edge"] .engine-brand-icon {
   box-shadow: 0 8px 18px -4px rgba(14, 165, 233, 0.35) !important;
 }
 
+/* [web_v26_03] Gradiente explícito no modo noturno (Solar padrão) com fallback sólido e suporte a forced-colors */
+.engine-hero-gradient {
+  color: #fbbf24;
+  background-image: linear-gradient(90deg, #fbbf24 0%, #fb923c 50%, #fcd34d 100%) !important;
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .engine-hero-gradient {
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+@media (forced-colors: active) {
+  .engine-hero-gradient {
+    background-image: none !important;
+    -webkit-text-fill-color: currentColor;
+    color: Highlight;
+  }
+}
+
 body[data-engine="edge"] .engine-hero-gradient {
+  color: #22d3ee;
   background-image: linear-gradient(90deg, #38bdf8 0%, #22d3ee 50%, #67e8f9 100%) !important;
 }
 
@@ -1763,10 +1787,12 @@ dialog.pix-dialog[open]:where(:not([data-closing])) {
   }
 
   .engine-hero-gradient {
+    color: #b45309;
     background-image: linear-gradient(90deg, #b45309 0%, #ea580c 55%, #d97706 100%) !important;
   }
 
   body[data-engine="edge"] .engine-hero-gradient {
+    color: #0284c7;
     background-image: linear-gradient(90deg, #0369a1 0%, #0284c7 55%, #0891b2 100%) !important;
   }
 
