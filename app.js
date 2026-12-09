@@ -3552,7 +3552,7 @@
       if (el.docPriceLabel) el.docPriceLabel.textContent = "Acesso";
       if (el.summaryPriceLabel) el.summaryPriceLabel.textContent = "Acesso";
       if (el.docPriceFormulaNote) {
-        el.docPriceFormulaNote.textContent = "Doação opcional";
+        el.docPriceFormulaNote.textContent = "Doação via PIX";
       }
       if (el.summaryCharCountVal) {
         el.summaryCharCountVal.textContent = temDoc
@@ -3568,8 +3568,8 @@
         el.donationSuggestedNote.textContent = temDoc
           ? `Equivalente a ${formatarInteiro(sug.totalCaracteres)} caracteres (~${formatarInteiro(
               sug.paginasEquivalentes
-            )} pág.) no ${motorRotuloCurto}. Contribuição voluntária e opcional.`
-          : "Envie seus arquivos para ver uma sugestão proporcional em páginas, ou contribua com qualquer valor via PIX se quiser apoiar.";
+            )} pág.) no ${motorRotuloCurto}.`
+          : "Envie seus arquivos para ver uma sugestão proporcional em páginas, ou contribua com qualquer valor via PIX.";
       }
       if (el.generatePixBtn) {
         el.generatePixBtn.textContent = isEdge
@@ -4479,7 +4479,7 @@
               ? `Este texto possui ${formatarInteiro(sug.totalCaracteres)} chars (~${formatarInteiro(
                   sug.paginasEquivalentes
                 )} pág.). Sugestão de doação: ${formatarBRL(sug.valorSugerido)} (ou qualquer outro valor).`
-              : "Se este audiobook te ajudar, você pode fazer uma doação opcional via PIX do valor que preferir.";
+              : "Se este audiobook te ajudar, você pode fazer uma doação via PIX do valor que preferir.";
         }
         el.approvedDonationInvite.classList.remove("hidden");
       } else {

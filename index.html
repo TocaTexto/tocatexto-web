@@ -75,7 +75,7 @@
         "name": "Preciso instalar aplicativo ou pagar assinatura para ouvir?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Não. Você recebe o link por e-mail para ouvir direto no navegador (salvando automaticamente onde parou) ou baixar o MP3/ZIP definitivo para ouvir offline em qualquer aparelho, gratuitamente e com doação opcional via PIX."
+          "text": "Não. Você recebe o link por e-mail para ouvir direto no navegador (salvando automaticamente onde parou) ou baixar o MP3/ZIP definitivo para ouvir offline em qualquer aparelho, gratuitamente e com doação via PIX."
         }
       },
       {
@@ -84,6 +84,22 @@
         "acceptedAnswer": {
           "@type": "Answer",
           "text": "Sim. Conforme a LGPD, seus arquivos e dados de contato são tratados com segurança exclusivamente para gerar e entregar o audiobook solicitado, sem compartilhamento com terceiros."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Posso ouvir o audiobook online direto no navegador?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sim. Para entregas em MP3 único, o e-mail traz o botão Ouvir agora no navegador, que abre o player online do TocaTexto sem instalar nada, com ajuste de velocidade e salvamento automático do ponto onde você parou. Você também pode baixar o MP3 ou ZIP para ouvir offline."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Posso enviar vários arquivos de uma vez ou em idiomas diferentes?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sim. Você pode anexar múltiplos documentos (PDF, DOCX, TXT ou MD) em um mesmo pedido, definir o idioma individual de cada arquivo (Português ou Inglês) e escolher receber tudo em um único MP3 ou separado por capítulos em um arquivo ZIP."
         }
       }
     ]
@@ -301,7 +317,7 @@
           <div id="docPriceBox" class="rounded-lg border border-emerald-500/40 bg-emerald-950/40 p-2.5">
             <span id="docPriceLabel" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-300">Acesso</span>
             <span id="docPriceCount" class="font-mono text-base font-bold text-emerald-300/90">Gratuito</span>
-            <span id="docPriceFormulaNote" class="block text-[10px] text-emerald-200/80 mt-0.5">Doação opcional</span>
+            <span id="docPriceFormulaNote" class="block text-[10px] text-emerald-200/80 mt-0.5">Doação via PIX</span>
           </div>
         </div>
       </div>
@@ -1262,11 +1278,11 @@
           <!-- Card de Sugestão de Doação Voluntária (visível no modo gratuito+doação) -->
           <div id="donationSummaryBox" class="donation-summary-box mt-3 rounded-xl border border-emerald-500/35 bg-emerald-950/20 px-3.5 py-3 text-xs">
             <div class="flex items-center justify-between gap-2">
-              <span class="donation-summary-title font-bold text-emerald-300">Apoie o TocaTexto (opcional)</span>
+              <span class="donation-summary-title font-bold text-emerald-300">Apoie o TocaTexto</span>
               <span id="donationSuggestedValue" class="donation-summary-badge font-mono text-sm font-extrabold text-emerald-300">Sugestão: --</span>
             </div>
             <p id="donationSuggestedNote" class="donation-summary-note mt-1 text-[11px] leading-relaxed text-slate-300">
-              Envie seus arquivos para ver uma sugestão proporcional em páginas, ou contribua com qualquer valor via PIX se quiser apoiar.
+              Envie seus arquivos para ver uma sugestão proporcional em páginas, ou contribua com qualquer valor via PIX.
             </p>
             <button
               id="openDonationModalBtn"
@@ -1274,7 +1290,7 @@
               class="donation-cta-btn mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-400/50 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500 hover:text-slate-950"
             >
               <span aria-hidden="true">💚</span>
-              <span>Quero doar via PIX (Opcional)</span>
+              <span>Quero doar via PIX</span>
             </button>
           </div>
 
@@ -1317,7 +1333,7 @@
     <section id="faqSection" aria-labelledby="faqHeading" class="mt-10 rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 sm:p-7">
       <div class="mb-4 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
         <h2 id="faqHeading" class="text-base font-extrabold tracking-tight text-white sm:text-lg">Perguntas Frequentes</h2>
-        <p class="text-xs text-slate-400">Dúvidas rápidas sobre conversão de PDF, DOCX e áudio offline</p>
+        <p class="text-xs text-slate-400">Dúvidas rápidas sobre conversão de PDF, DOCX e audição online ou offline</p>
       </div>
       <div class="grid gap-2.5 md:grid-cols-2">
         <details class="group rounded-xl border border-slate-800/90 bg-slate-950/60 px-4 py-3 text-xs">
@@ -1347,6 +1363,20 @@
             <span class="text-amber-400 transition group-open:rotate-45" aria-hidden="true">+</span>
           </summary>
           <p class="mt-2 leading-relaxed text-slate-400">Não precisa de aplicativo nem assinatura: pelo link do e-mail você ouve direto no navegador (salvando onde parou) ou baixa o MP3/ZIP definitivo. Conforme a LGPD, seus arquivos e dados têm total segurança e nunca são compartilhados com terceiros.</p>
+        </details>
+        <details class="group rounded-xl border border-slate-800/90 bg-slate-950/60 px-4 py-3 text-xs">
+          <summary class="cursor-pointer list-none font-semibold text-slate-200 flex items-center justify-between gap-2">
+            <span>Posso ouvir o audiobook online direto no navegador?</span>
+            <span class="text-amber-400 transition group-open:rotate-45" aria-hidden="true">+</span>
+          </summary>
+          <p class="mt-2 leading-relaxed text-slate-400">Sim. Para entregas em MP3 único, o e-mail traz o botão <strong class="text-slate-200">Ouvir agora no navegador</strong>, que abre o player online do TocaTexto sem instalar nada, com controle de velocidade e salvamento automático do ponto onde você parou. Você também pode baixar o MP3 (ou ZIP por capítulos) para ouvir offline.</p>
+        </details>
+        <details class="group rounded-xl border border-slate-800/90 bg-slate-950/60 px-4 py-3 text-xs">
+          <summary class="cursor-pointer list-none font-semibold text-slate-200 flex items-center justify-between gap-2">
+            <span>Posso enviar vários arquivos de uma vez ou em idiomas diferentes?</span>
+            <span class="text-amber-400 transition group-open:rotate-45" aria-hidden="true">+</span>
+          </summary>
+          <p class="mt-2 leading-relaxed text-slate-400">Sim. Você pode anexar múltiplos documentos (PDF, DOCX, TXT ou MD) no mesmo pedido, escolher o idioma individual de cada arquivo (<strong class="text-slate-200">Português</strong> ou <strong class="text-slate-200">Inglês</strong>) e receber tudo unificado em um MP3 ou separado por capítulos em um arquivo ZIP.</p>
         </details>
       </div>
     </section>
@@ -1508,9 +1538,9 @@
         <div id="approvedDonationInvite" class="donation-summary-box hidden rounded-xl border border-emerald-500/35 bg-emerald-950/20 px-4 py-3 text-left text-xs leading-relaxed">
           <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p class="donation-summary-title font-bold text-emerald-300">Quer apoiar o TocaTexto? (opcional)</p>
+              <p class="donation-summary-title font-bold text-emerald-300">Quer apoiar o TocaTexto?</p>
               <p id="approvedDonationText" class="donation-summary-note mt-0.5 text-[11px] text-slate-300">
-                Se este audiobook te ajudar, você pode fazer uma doação opcional via PIX do valor que preferir.
+                Se este audiobook te ajudar, você pode fazer uma doação via PIX do valor que preferir.
               </p>
             </div>
             <button
@@ -1577,7 +1607,7 @@
     <div class="p-6 sm:p-7">
       <div class="flex items-start justify-between gap-3 border-b border-slate-800/80 pb-4">
         <div class="min-w-0">
-          <span class="inline-block font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Contribuição Voluntária · Sem Obrigação</span>
+          <span class="inline-block font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Apoio ao Projeto</span>
           <h1 id="donationModalTitle" class="mt-0.5 text-lg font-extrabold tracking-tight text-white">Apoie o TocaTexto via PIX</h1>
         </div>
         <button id="closeDonationModalBtn" type="button" aria-label="Fechar janela de doação" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white">
@@ -1660,7 +1690,7 @@
           </p>
 
           <div class="mx-auto flex h-48 w-48 items-center justify-center rounded-xl border border-slate-700 bg-white p-3">
-            <img id="donationQrImage" alt="QR Code PIX para doação voluntária ao TocaTexto" class="h-full w-full object-contain" src="" />
+            <img id="donationQrImage" alt="QR Code PIX para doação ao TocaTexto" class="h-full w-full object-contain" src="" />
           </div>
 
           <div class="text-left">
@@ -1697,9 +1727,6 @@
             </button>
           </div>
 
-          <p class="text-[11px] text-slate-400">
-            Doação opcional e independente da geração do seu audiobook.
-          </p>
         </div>
 
         <button
