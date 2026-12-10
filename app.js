@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * TOCATEXTO — FRONT-END APPLICATION (web_v29_00_carrossel_youtube)
+ * TOCATEXTO — FRONT-END APPLICATION (web_v30_00_blindagem_seguranca)
  * ============================================================================
  * Sintetizadores de Voz Disponíveis (nomes públicos -> motores internos):
  * 1. Solar (Voz Mais Natural · interno: xttsv2): 44 vozes neurais (18 PT-BR · 26 EN),
@@ -4122,6 +4122,19 @@
     };
   }
 
+  // [web_v30_00_blindagem_seguranca] Gera QR Code SVG 100% localmente no navegador (zero serviços externos)
+  function gerarDataUrlQrLocal(payloadTexto, tamanho = 220) {
+    if (!payloadTexto) return "";
+    if (window.TocaTextoQR && typeof window.TocaTextoQR.gerarSvgDataUrl === "function") {
+      try {
+        return window.TocaTextoQR.gerarSvgDataUrl(payloadTexto, { tamanho, margem: 4 });
+      } catch (err) {
+        console.warn("[TocaTexto] Falha ao gerar QR Code local:", err);
+      }
+    }
+    return "";
+  }
+
   function pararPollingPix() {
     if (pixPollingTimerId !== null) {
       clearTimeout(pixPollingTimerId);
@@ -4137,6 +4150,17 @@
     const endpoint = new URL("/api/pedidos", CONFIG_COMERCIAL.API_BASE_URL);
     const formData = new FormData();
     formData.append("payload_json", JSON.stringify(pedidoRascunho));
+    try {
+      const tsToken =
+        (window.turnstile && typeof window.turnstile.getResponse === "function"
+          ? window.turnstile.getResponse()
+          : "") ||
+        document.querySelector('input[name="cf-turnstile-response"]')?.value ||
+        "";
+      if (tsToken) {
+        formData.append("cf_turnstile_token", String(tsToken).trim());
+      }
+    } catch (_) {}
     for (const item of state.arquivos) {
       if (item?.file) {
         formData.append("files", item.file, item.nome);
@@ -4190,7 +4214,7 @@
     }
   }
 
-  function iniciarPollingPix(idPedido) {
+  function iniciarPollingPix(idPedido, accessToken = "") {
     pararPollingPix();
     if (!CONFIG_COMERCIAL.API_BASE_URL || !idPedido) return;
 
@@ -4203,9 +4227,16 @@
       const { signal, cleanup } = criarSignalComDeadline(userSignal, 5000);
       try {
         const endpoint = new URL(`/api/pedidos/${encodeURIComponent(idPedido)}`, CONFIG_COMERCIAL.API_BASE_URL);
+        if (accessToken) {
+          endpoint.searchParams.set("token", accessToken);
+        }
+        const headers = { Accept: "application/json" };
+        if (accessToken) {
+          headers["X-Pedido-Token"] = accessToken;
+        }
         const resp = await fetch(endpoint, {
           method: "GET",
-          headers: { Accept: "application/json" },
+          headers,
           signal,
         });
         if (resp.ok) {
@@ -4308,10 +4339,7 @@
         if (pixApi?.qr_code_base64) {
           el.pixQrImage.src = `data:image/png;base64,${pixApi.qr_code_base64}`;
         } else {
-          const qrUrl = new URL("https://api.qrserver.com/v1/create-qr-code/");
-          qrUrl.searchParams.set("size", "220x220");
-          qrUrl.searchParams.set("data", codigoPix);
-          el.pixQrImage.src = qrUrl.toString();
+          el.pixQrImage.src = gerarDataUrlQrLocal(codigoPix, 220);
         }
       }
 
@@ -4334,7 +4362,7 @@
       if (el.pixApprovedStage) el.pixApprovedStage.classList.add("hidden");
 
       if (CONFIG_COMERCIAL.API_BASE_URL && respostaApi?.status === "aguardando_pix") {
-        iniciarPollingPix(pedidoFinal.id_pedido);
+        iniciarPollingPix(pedidoFinal.id_pedido, respostaApi?.access_token || "");
       }
     }
 
@@ -4615,11 +4643,10 @@
     }
     if (el.donationCopyPasteInput) el.donationCopyPasteInput.value = codigoPix;
     if (el.donationPixKeyText) el.donationPixKeyText.textContent = chave;
+    const beneficiaryEl = document.getElementById("donationPixBeneficiaryName");
+    if (beneficiaryEl) beneficiaryEl.textContent = nome || "TOCATEXTO";
     if (el.donationQrImage) {
-      const qrUrl = new URL("https://api.qrserver.com/v1/create-qr-code/");
-      qrUrl.searchParams.set("size", "220x220");
-      qrUrl.searchParams.set("data", codigoPix);
-      el.donationQrImage.src = qrUrl.toString();
+      el.donationQrImage.src = gerarDataUrlQrLocal(codigoPix, 220);
     }
     if (el.donationPixResult) el.donationPixResult.classList.remove("hidden");
   }

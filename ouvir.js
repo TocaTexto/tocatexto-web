@@ -74,10 +74,8 @@
 
     if (parsed.protocol !== "https:") return null;
     const host = parsed.hostname.toLowerCase();
-    const hostAllowed =
-      ALLOWED_EXACT_HOSTS.has(host) ||
-      host.endsWith(".r2.dev") ||
-      host.endsWith(".r2.cloudflarestorage.com");
+    // [web_v30_00_blindagem_seguranca] Restrito exclusivamente ao host R2 oficial (sem wildcards)
+    const hostAllowed = ALLOWED_EXACT_HOSTS.has(host);
     if (!hostAllowed) return null;
 
     // Garante que o caminho pertence à área de entregas do bucket
