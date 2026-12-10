@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * TOCATEXTO — FRONT-END APPLICATION (web_v30_00_blindagem_seguranca)
+ * TOCATEXTO — FRONT-END APPLICATION (web_v30_01_sem_aviso_beneficiario)
  * ============================================================================
  * Sintetizadores de Voz Disponíveis (nomes públicos -> motores internos):
  * 1. Solar (Voz Mais Natural · interno: xttsv2): 44 vozes neurais (18 PT-BR · 26 EN),
@@ -4643,8 +4643,6 @@
     }
     if (el.donationCopyPasteInput) el.donationCopyPasteInput.value = codigoPix;
     if (el.donationPixKeyText) el.donationPixKeyText.textContent = chave;
-    const beneficiaryEl = document.getElementById("donationPixBeneficiaryName");
-    if (beneficiaryEl) beneficiaryEl.textContent = nome || "TOCATEXTO";
     if (el.donationQrImage) {
       el.donationQrImage.src = gerarDataUrlQrLocal(codigoPix, 220);
     }
