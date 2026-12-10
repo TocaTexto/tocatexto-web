@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * TOCATEXTO — FRONT-END APPLICATION (web_v24_01_aviso_prazo_offline)
+ * TOCATEXTO — FRONT-END APPLICATION (web_v29_00_carrossel_youtube)
  * ============================================================================
  * Sintetizadores de Voz Disponíveis (nomes públicos -> motores internos):
  * 1. Solar (Voz Mais Natural · interno: xttsv2): 44 vozes neurais (18 PT-BR · 26 EN),
@@ -5758,6 +5758,267 @@
     el.voicePreviewAudio = document.getElementById("voicePreviewAudio");
   }
 
+
+  // ========================================================================
+  // CARROSSEL DE VÍDEOS DO YOUTUBE @TocaTexto ([web_v29_00_carrossel_youtube])
+  // - Carrega novos vídeos automaticamente via /api/youtube-videos (Vercel)
+  // - Fallback manual integrado (funciona inclusive em file:// ou sem rede)
+  // - Mantém sempre o vídeo principal (MAIN_VIDEO_ID) centralizado no início,
+  //   tanto para quantidade ímpar quanto par de vídeos (carrossel circular)
+  // ========================================================================
+  const YOUTUBE_CANAL_CONFIG = {
+    CHANNEL_ID: "UCBGABK5EuARyC27JdfTGkuQ",
+    CHANNEL_URL: "https://www.youtube.com/@TocaTexto",
+    MAIN_VIDEO_ID: "T-E6m45_dio",
+    FEED_ENDPOINT: "/api/youtube-videos",
+    // Lista base (fallback automático e também editável manualmente se necessário)
+    FALLBACK_VIDEOS: [
+      {
+        id: "T-E6m45_dio",
+        title: "TocaTexto — Transforme PDF, Word e Apostilas em Audiobooks MP3",
+      },
+      {
+        id: "3H2nRhwBTPY",
+        title: "Como eu fiz o TocaTexto",
+      },
+      {
+        id: "tflsTQMVsI4",
+        title: "Sem tempo para ler? Transforme PDFs e livros em audiobook grátis.",
+      },
+    ],
+  };
+
+  function inicializarCarrosselYoutube() {
+    const root = document.getElementById("heroYoutubeCarousel");
+    const stage = document.getElementById("ytCarouselStage");
+    const prevBtn = document.getElementById("ytCarouselPrev");
+    const nextBtn = document.getElementById("ytCarouselNext");
+    const dotsWrap = document.getElementById("ytCarouselDots");
+    if (!root || !stage) return;
+
+    let videos = montarListaVideosOrdenada(YOUTUBE_CANAL_CONFIG.FALLBACK_VIDEOS);
+    let activeIndex = 0; // Índice 0 é sempre o vídeo principal centralizado
+    let playingVideoId = null;
+
+    function montarListaVideosOrdenada(listaBruta) {
+      const vistos = new Set();
+      const mapaFallback = new Map(
+        YOUTUBE_CANAL_CONFIG.FALLBACK_VIDEOS.map((v) => [v.id, v])
+      );
+      const outros = [];
+      let principal = null;
+
+      const combinada = [
+        ...(Array.isArray(listaBruta) ? listaBruta : []),
+        ...YOUTUBE_CANAL_CONFIG.FALLBACK_VIDEOS,
+      ];
+
+      for (const item of combinada) {
+        if (!item || typeof item.id !== "string") continue;
+        const id = item.id.trim();
+        if (!/^[A-Za-z0-9_-]{11}$/.test(id) || vistos.has(id)) continue;
+        vistos.add(id);
+        const titulo = (item.title && String(item.title).trim()) ||
+          (mapaFallback.get(id) && mapaFallback.get(id).title) ||
+          "Vídeo TocaTexto";
+        const registro = { id, title: titulo };
+        if (id === YOUTUBE_CANAL_CONFIG.MAIN_VIDEO_ID) {
+          principal = registro;
+        } else {
+          outros.push(registro);
+        }
+      }
+
+      if (!principal) {
+        principal = {
+          id: YOUTUBE_CANAL_CONFIG.MAIN_VIDEO_ID,
+          title: "TocaTexto — Transforme PDF, Word e Apostilas em Audiobooks MP3",
+        };
+      }
+      return [principal, ...outros];
+    }
+
+    function criarCardVideo(video, posicao, destinoIdx) {
+      const card = document.createElement("div");
+      card.className = `yt-card ${posicao === "center" ? "yt-card-center" : "yt-card-side"}`;
+      card.dataset.videoId = video.id;
+
+      const estaTocando = posicao === "center" && playingVideoId === video.id;
+
+      if (estaTocando) {
+        const mediaBox = document.createElement("div");
+        mediaBox.className = "yt-media-box";
+        const iframe = document.createElement("iframe");
+        iframe.className = "yt-iframe";
+        iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}?autoplay=1&rel=0`;
+        iframe.title = video.title;
+        iframe.allow =
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        iframe.allowFullscreen = true;
+        mediaBox.appendChild(iframe);
+        card.appendChild(mediaBox);
+      } else {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "yt-thumb-btn";
+        btn.setAttribute(
+          "aria-label",
+          posicao === "center"
+            ? `Assistir vídeo: ${video.title}`
+            : `Selecionar vídeo: ${video.title}`
+        );
+
+        const img = document.createElement("img");
+        img.className = "yt-thumb-img";
+        img.src = `https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/hqdefault.jpg`;
+        img.alt = video.title;
+        img.loading = posicao === "center" ? "eager" : "lazy";
+        img.decoding = "async";
+
+        const badge = document.createElement("span");
+        badge.className = "yt-play-badge";
+        badge.setAttribute("aria-hidden", "true");
+        badge.innerHTML =
+          '<svg class="h-5 w-5 translate-x-0.5 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z" /></svg>';
+
+        btn.appendChild(img);
+        btn.appendChild(badge);
+        btn.addEventListener("click", () => {
+          if (posicao === "center") {
+            playingVideoId = video.id;
+            renderizarCarrossel();
+          } else {
+            irParaIndice(destinoIdx);
+          }
+        });
+        card.appendChild(btn);
+      }
+
+      const caption = document.createElement("div");
+      caption.className = "yt-card-caption";
+      const titleSpan = document.createElement("span");
+      titleSpan.className = "yt-card-title";
+      titleSpan.textContent = video.title;
+      titleSpan.title = video.title;
+      caption.appendChild(titleSpan);
+      card.appendChild(caption);
+
+      return card;
+    }
+
+    function renderizarDots() {
+      if (!dotsWrap) return;
+      dotsWrap.innerHTML = "";
+      if (videos.length <= 1) return;
+
+      videos.forEach((v, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "yt-dot";
+        dot.setAttribute("role", "tab");
+        dot.setAttribute("aria-selected", idx === activeIndex ? "true" : "false");
+        dot.setAttribute("aria-label", `Vídeo ${idx + 1}: ${v.title}`);
+        dot.title = v.title;
+        dot.addEventListener("click", () => irParaIndice(idx));
+        dotsWrap.appendChild(dot);
+      });
+    }
+
+    function renderizarCarrossel() {
+      const total = videos.length;
+      stage.innerHTML = "";
+      if (total === 0) return;
+
+      const esconderNav = total <= 1;
+      if (prevBtn) prevBtn.classList.toggle("hidden-nav", esconderNav);
+      if (nextBtn) nextBtn.classList.toggle("hidden-nav", esconderNav);
+
+      if (total >= 3) {
+        const leftIdx = (activeIndex - 1 + total) % total;
+        const rightIdx = (activeIndex + 1) % total;
+        stage.appendChild(criarCardVideo(videos[leftIdx], "left", leftIdx));
+        stage.appendChild(criarCardVideo(videos[activeIndex], "center", activeIndex));
+        stage.appendChild(criarCardVideo(videos[rightIdx], "right", rightIdx));
+      } else if (total === 2) {
+        const rightIdx = (activeIndex + 1) % 2;
+        stage.appendChild(criarCardVideo(videos[activeIndex], "center", activeIndex));
+        stage.appendChild(criarCardVideo(videos[rightIdx], "right", rightIdx));
+      } else {
+        stage.appendChild(criarCardVideo(videos[0], "center", 0));
+      }
+
+      renderizarDots();
+    }
+
+    function irParaIndice(novoIdx) {
+      if (videos.length <= 1) return;
+      const normalizado = ((novoIdx % videos.length) + videos.length) % videos.length;
+      if (normalizado === activeIndex && !playingVideoId) return;
+      activeIndex = normalizado;
+      playingVideoId = null; // Interrompe player anterior ao girar o carrossel
+      renderizarCarrossel();
+    }
+
+    if (prevBtn) prevBtn.addEventListener("click", () => irParaIndice(activeIndex - 1));
+    if (nextBtn) nextBtn.addEventListener("click", () => irParaIndice(activeIndex + 1));
+
+    // Suporte a gesto de deslizar (touch swipe) no celular
+    let touchStartX = null;
+    stage.addEventListener(
+      "touchstart",
+      (ev) => {
+        if (ev.touches && ev.touches.length === 1) {
+          touchStartX = ev.touches[0].clientX;
+        }
+      },
+      { passive: true }
+    );
+    stage.addEventListener(
+      "touchend",
+      (ev) => {
+        if (touchStartX === null || !ev.changedTouches || !ev.changedTouches.length) return;
+        const dx = ev.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) >= 42) {
+          irParaIndice(dx < 0 ? activeIndex + 1 : activeIndex - 1);
+        }
+      },
+      { passive: true }
+    );
+
+    // Renderização imediata com a lista base (vídeo principal centralizado)
+    renderizarCarrossel();
+
+    // Atualização automática em segundo plano via feed do canal @TocaTexto
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+      fetch(YOUTUBE_CANAL_CONFIG.FEED_ENDPOINT, {
+        signal: controller ? controller.signal : undefined,
+        headers: { Accept: "application/json" },
+      })
+        .then((resp) => (resp.ok ? resp.json() : null))
+        .then((data) => {
+          if (timer) clearTimeout(timer);
+          if (!data || !data.ok || !Array.isArray(data.videos) || data.videos.length === 0) return;
+          const idAtual = videos[activeIndex] ? videos[activeIndex].id : YOUTUBE_CANAL_CONFIG.MAIN_VIDEO_ID;
+          const novaLista = montarListaVideosOrdenada(data.videos);
+          const mudou =
+            novaLista.length !== videos.length ||
+            novaLista.some((v, i) => !videos[i] || videos[i].id !== v.id || videos[i].title !== v.title);
+          if (!mudou) return;
+          videos = novaLista;
+          const idxPreservado = videos.findIndex((v) => v.id === idAtual);
+          activeIndex = idxPreservado >= 0 ? idxPreservado : 0;
+          renderizarCarrossel();
+        })
+        .catch(() => {
+          if (timer) clearTimeout(timer);
+        });
+    }
+  }
+
   let _initialized = false;
   function init() {
     if (_initialized) return;
@@ -5766,6 +6027,7 @@
     _initialized = true;
     configurarObservadorAlturaHeader();
     configurarAutoPausaAvatares();
+    inicializarCarrosselYoutube();
     atualizarUiSeletorMotor();
     renderizarCatalogoVozes({ preservarScroll: false, animarEntrada: true });
     atualizarUiModoVoz();
