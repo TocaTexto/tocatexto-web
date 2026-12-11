@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * TOCATEXTO — FRONT-END APPLICATION (web_v30_01_sem_aviso_beneficiario)
+ * TOCATEXTO — FRONT-END APPLICATION (web_v31_00_dica_vozes_headings)
  * ============================================================================
  * Sintetizadores de Voz Disponíveis (nomes públicos -> motores internos):
  * 1. Solar (Voz Mais Natural · interno: xttsv2): 44 vozes neurais (18 PT-BR · 26 EN),
@@ -174,6 +174,8 @@
     totalCaracteres: 0,
     paginasEstimadas: 0,
     capitulosDetectados: [{ numero: 1, titulo: "Documento Completo" }],
+    headingsEstruturadosResumo: { temHeadingsEstruturados: false, totalHeadings: 0, nomesArquivos: [], detalhesNiveis: "" },
+    dicaHeadingsDispensada: false,
     valorCalculado: 0,
     cotaTotalChars: CONFIG_COMERCIAL.COM_COTA_GRATIS_CHARS,
     cotaConsumidaChars: 0,
@@ -2622,6 +2624,7 @@
         btn.classList.toggle("bg-slate-900/70", !ativo);
       });
     }
+    atualizarDicaHeadingsVozes();
   }
 
   function alternarIdiomaCatalogo(novoIdioma, _origemAuto = false) {
@@ -2790,6 +2793,7 @@
     const titulosPorLayout = [];
 
     let capitulosOutline = [];
+    const niveisOutline = { h1: 0, h2: 0, h3: 0 };
     try {
       const outline = await pdf.getOutline();
       if (Array.isArray(outline) && outline.length > 0) {
@@ -2799,12 +2803,18 @@
             const t = (item.title || "").trim().replace(/\s+/g, " ");
             if (t && t.length >= 2 && !vistosOut.has(t.toLowerCase())) {
               vistosOut.add(t.toLowerCase());
-              capitulosOutline.push({
-                numero: capitulosOutline.length + 1,
-                titulo: t.slice(0, 90),
-              });
+              if (nivel === 1) niveisOutline.h1++;
+              else if (nivel === 2) niveisOutline.h2++;
+              else if (nivel === 3) niveisOutline.h3++;
+              if (capitulosOutline.length < 60) {
+                capitulosOutline.push({
+                  numero: capitulosOutline.length + 1,
+                  titulo: t.slice(0, 90),
+                  nivel,
+                });
+              }
             }
-            if (nivel < 2 && Array.isArray(item.items) && item.items.length > 0 && capitulosOutline.length < 60) {
+            if (nivel < 3 && Array.isArray(item.items) && item.items.length > 0 && capitulosOutline.length < 60) {
               varrerOutline(item.items, nivel + 1);
             }
           }
@@ -2876,10 +2886,27 @@
       capitulos = detectarCapitulosNoTexto(textoAcumulado, file.name);
     }
 
+    const qtdOutlineTotal = niveisOutline.h1 + niveisOutline.h2 + niveisOutline.h3;
+    const temOutlineEstruturado =
+      niveisOutline.h1 >= 2 ||
+      niveisOutline.h2 >= 2 ||
+      (niveisOutline.h1 >= 1 && niveisOutline.h2 >= 1) ||
+      qtdOutlineTotal >= 3;
+    const temLayoutEstruturado = capitulosOutline.length === 0 && titulosPorLayout.length >= 3 && capitulos.length >= 3;
+    const headingsInfo = {
+      estruturado: temOutlineEstruturado || temLayoutEstruturado,
+      total: capitulos.length,
+      h1: niveisOutline.h1,
+      h2: niveisOutline.h2,
+      h3: niveisOutline.h3,
+      origem: temOutlineEstruturado ? "pdf_outline" : temLayoutEstruturado ? "pdf_layout" : "nenhum",
+    };
+
     return {
       texto: textoAcumulado.trim(),
       paginas: numPages,
       capitulos,
+      headingsInfo,
       paginasLinhas,
       imagensPorPagina,
     };
@@ -2962,6 +2989,7 @@
     const paginas = Math.max(1, Math.ceil(texto.length / CONFIG_COMERCIAL.COM_CHARS_POR_PAGINA));
 
     const capitulosHtml = [];
+    const niveisDocx = { h1: 0, h2: 0, h3: 0 };
     if (htmlRes && htmlRes.value) {
       try {
         const parser = new DOMParser();
@@ -2973,6 +3001,10 @@
           const t = (h.textContent || "").trim().replace(/\s+/g, " ");
           if (t && t.length >= 2 && t.length <= 110 && !vistos.has(t.toLowerCase())) {
             vistos.add(t.toLowerCase());
+            const tag = (h.tagName || "").toLowerCase();
+            if (tag === "h1") niveisDocx.h1++;
+            else if (tag === "h2") niveisDocx.h2++;
+            else if (tag === "h3") niveisDocx.h3++;
             capitulosHtml.push({
               numero: capitulosHtml.length + 1,
               titulo: t.slice(0, 90),
@@ -3010,7 +3042,22 @@
         ? capitulosHtml.slice(0, 60)
         : detectarCapitulosNoTexto(texto, file.name);
 
-    return { texto, paginas, capitulos };
+    const qtdHeadingsDocx = niveisDocx.h1 + niveisDocx.h2 + niveisDocx.h3;
+    const temDocxEstruturado =
+      niveisDocx.h1 >= 2 ||
+      niveisDocx.h2 >= 2 ||
+      (niveisDocx.h1 >= 1 && niveisDocx.h2 >= 1) ||
+      qtdHeadingsDocx >= 3;
+    const headingsInfo = {
+      estruturado: temDocxEstruturado,
+      total: qtdHeadingsDocx || capitulos.length,
+      h1: niveisDocx.h1,
+      h2: niveisDocx.h2,
+      h3: niveisDocx.h3,
+      origem: temDocxEstruturado ? "docx_headings" : "nenhum",
+    };
+
+    return { texto, paginas, capitulos, headingsInfo };
   }
 
   async function extrairTxtOuMdNoNavegador(file) {
@@ -3030,7 +3077,10 @@
       state.totalCaracteres = 0;
       state.paginasEstimadas = 0;
       state.capitulosDetectados = [{ numero: 1, titulo: "Documento Completo" }];
+      state.headingsEstruturadosResumo = { temHeadingsEstruturados: false, totalHeadings: 0, nomesArquivos: [], detalhesNiveis: "" };
+      state.dicaHeadingsDispensada = false;
       state.valorCalculado = calcularPrecoPorCaracteres(0);
+      atualizarDicaHeadingsVozes();
       return;
     }
 
@@ -3063,7 +3113,63 @@
     state.capitulosDetectados = capsAgregados.length
       ? capsAgregados
       : [{ numero: 1, titulo: "Documento Completo" }];
+
+    let totalHeadingsEst = 0;
+    let somaH1 = 0;
+    let somaH2 = 0;
+    let somaH3 = 0;
+    const nomesComHeadings = [];
+    for (const arqItem of state.arquivos) {
+      const hi = arqItem.headingsInfo;
+      if (hi && hi.estruturado) {
+        nomesComHeadings.push(arqItem.nome);
+        totalHeadingsEst += Number(hi.total || (arqItem.capitulos ? arqItem.capitulos.length : 0));
+        somaH1 += Number(hi.h1 || 0);
+        somaH2 += Number(hi.h2 || 0);
+        somaH3 += Number(hi.h3 || 0);
+      }
+    }
+    const partesNiveis = [];
+    if (somaH1 > 0) partesNiveis.push(`${somaH1} Título 1`);
+    if (somaH2 > 0) partesNiveis.push(`${somaH2} Título 2`);
+    if (somaH3 > 0) partesNiveis.push(`${somaH3} Título 3`);
+    state.headingsEstruturadosResumo = {
+      temHeadingsEstruturados: nomesComHeadings.length > 0,
+      totalHeadings: totalHeadingsEst,
+      nomesArquivos: nomesComHeadings,
+      detalhesNiveis: partesNiveis.join(", "),
+    };
+
     state.valorCalculado = calcularPrecoPorCaracteres(state.totalCaracteres);
+    atualizarDicaHeadingsVozes();
+  }
+
+  // [web_v31_00] Exibe/oculta a dica de vozes por capítulo quando PDF/DOCX traz headings estruturados
+  function atualizarDicaHeadingsVozes() {
+    const resumo = state.headingsEstruturadosResumo || {};
+    const exibir =
+      Boolean(resumo.temHeadingsEstruturados) &&
+      !state.dicaHeadingsDispensada &&
+      state.modoVoz !== "por_capitulo";
+
+    const descNiveis = resumo.detalhesNiveis ? ` (${resumo.detalhesNiveis})` : "";
+    const qtdTxt = resumo.totalHeadings > 0 ? `${resumo.totalHeadings} títulos/capítulos` : "vários títulos/capítulos";
+
+    if (el.docHeadingsTipCard) {
+      el.docHeadingsTipCard.classList.toggle("hidden", !exibir);
+      if (exibir && el.docHeadingsTipText) {
+        el.docHeadingsTipText.innerHTML =
+          `Detectamos <strong>${qtdTxt}${descNiveis}</strong> bem estruturados no seu documento. ` +
+          `Experimente o modo <strong>Vozes aleatórias por capítulo</strong> ou <strong>Escolher voz por capítulo</strong> para alternar narradores em cada seção.`;
+      }
+    }
+    if (el.voiceModeHeadingsTip) {
+      el.voiceModeHeadingsTip.classList.toggle("hidden", !exibir);
+      if (exibir && el.voiceModeHeadingsTipText) {
+        el.voiceModeHeadingsTipText.innerHTML =
+          `Identificamos <strong>${qtdTxt}${descNiveis}</strong> no seu documento — experimente alternar narradores automaticamente por capítulo!`;
+      }
+    }
   }
 
   function obterResumoIdiomasDocumentos() {
@@ -3383,9 +3489,13 @@
             resultado.capitulos && resultado.capitulos.length
               ? resultado.capitulos
               : [{ numero: 1, titulo: nome }],
+          headingsInfo: resultado.headingsInfo || { estruturado: false, total: 0, h1: 0, h2: 0, h3: 0, origem: "nenhum" },
           idioma: idiomaExistente,
           idiomaDetectado,
         };
+        if (novoItem.headingsInfo && novoItem.headingsInfo.estruturado) {
+          state.dicaHeadingsDispensada = false;
+        }
 
         if (idxExistente >= 0) {
           state.arquivos[idxExistente] = novoItem;
@@ -3494,8 +3604,11 @@
     const baldesNaFatia = Math.ceil(maxPartesNaFatia / workersPorFatia);
     const fatorW = workersPorFatia >= 3 && maxPartesNaFatia >= 1 && maxPartesNaFatia <= 2 ? fator2w : 1.0;
 
+    // [web_v31_00] Quando há Daemon Colab ONLINE, setupSeg e pisoMin já refletem apenas o tempo de
+    // descoberta do arquivo pelo Daemon; reduz também o overhead fixo de push/dispatch.
+    const daemonOnline = Boolean(cal.daemon_online);
     const segSintese = setupSeg + baldesNaFatia * ((baseSeg + sByte * tamParte) * fatorW);
-    const segOverhead = 120 + 2 * numPartes;
+    const segOverhead = (daemonOnline ? 30 : 120) + 2 * numPartes;
 
     const minutosBrutos = (segSintese + segOverhead) / 60.0;
     const minutosComMargem = Math.ceil(minutosBrutos * margem);
@@ -5668,6 +5781,10 @@
     el.speedPresetBtns = document.querySelectorAll(".speed-preset-btn");
     el.voiceModeGroupUnica = document.getElementById("voiceModeGroupUnica");
     el.voiceModeGroupCapitulo = document.getElementById("voiceModeGroupCapitulo");
+    el.docHeadingsTipCard = document.getElementById("docHeadingsTipCard");
+    el.docHeadingsTipText = document.getElementById("docHeadingsTipText");
+    el.voiceModeHeadingsTip = document.getElementById("voiceModeHeadingsTip");
+    el.voiceModeHeadingsTipText = document.getElementById("voiceModeHeadingsTipText");
     el.voiceModeTagUnica = document.getElementById("voiceModeTagUnica");
     el.voiceModeTagCapitulo = document.getElementById("voiceModeTagCapitulo");
     el.subModeUnicaPanel = document.getElementById("subModeUnicaPanel");
@@ -6056,6 +6173,29 @@
     atualizarUiSeletorMotor();
     renderizarCatalogoVozes({ preservarScroll: false, animarEntrada: true });
     atualizarUiModoVoz();
+
+    // [web_v31_00] Ações da dica de vozes por capítulo (ativar 1-clique ou dispensar)
+    document.querySelectorAll("[data-headings-tip-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const subAlvo = btn.getAttribute("data-headings-tip-action") === "escolher" ? "escolher" : "aleatoria";
+        state.modoVoz = "por_capitulo";
+        state.subModoVoz = subAlvo;
+        atualizarUiModoVoz();
+        renderizarCatalogoVozes({ preservarScroll: true, animarEntrada: false });
+        renderizarMapeadorCapitulos();
+        atualizarResumoPedido();
+        agendarPersistenciaSessao({ incluirArquivos: false });
+        if (el.voiceModeGroupCapitulo && btn.closest("#docHeadingsTipCard")) {
+          el.voiceModeGroupCapitulo.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+    });
+    document.querySelectorAll("[data-headings-tip-dismiss]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.dicaHeadingsDispensada = true;
+        atualizarDicaHeadingsVozes();
+      });
+    });
     atualizarVelocidade(1.0, false, false);
     atualizarLinkWhatsappClickToChat();
     atualizarFluxoEtapas(1);

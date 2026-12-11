@@ -362,6 +362,26 @@
         <!-- Lista individual de arquivos anexados no lote -->
         <div id="attachedFilesList" class="mt-3 space-y-1.5 border-t border-slate-800/70 pt-3"></div>
         <div id="docLangValidationError" role="alert" class="mt-2.5 hidden rounded-xl border border-red-500/45 bg-red-950/40 px-3.5 py-2.5 text-xs font-medium text-red-200"></div>
+        <!-- [web_v31_00] Dica automática quando PDF/DOCX traz headings/títulos bem estruturados -->
+        <div id="docHeadingsTipCard" role="status" class="mt-2.5 hidden rounded-xl border border-amber-400/45 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-100">
+          <div class="flex items-start justify-between gap-2">
+            <div class="space-y-1">
+              <p class="font-bold text-amber-200">💡 Dica: seu documento tem capítulos/títulos bem estruturados!</p>
+              <p id="docHeadingsTipText" class="text-[11px] leading-relaxed text-slate-200">
+                Detectamos vários títulos organizados neste arquivo. Experimente usar <strong>Vozes aleatórias por capítulo</strong> ou <strong>Escolher uma voz por capítulo</strong> para deixar o audiobook mais dinâmico.
+              </p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" data-headings-tip-action="aleatoria" class="rounded-lg bg-amber-400 px-2.5 py-1 text-[11px] font-extrabold text-slate-950 hover:bg-amber-300 transition">
+                  🎲 Ativar vozes aleatórias por capítulo
+                </button>
+                <button type="button" data-headings-tip-action="escolher" class="rounded-lg border border-amber-400/50 bg-slate-900/70 px-2.5 py-1 text-[11px] font-bold text-amber-200 hover:bg-amber-500/20 transition">
+                  🎯 Escolher voz por capítulo
+                </button>
+              </div>
+            </div>
+            <button type="button" data-headings-tip-dismiss="1" aria-label="Fechar dica" class="shrink-0 rounded-md px-1.5 py-0.5 text-xs text-slate-400 hover:bg-slate-800 hover:text-white transition">✕</button>
+          </div>
+        </div>
 
 
         <div class="mt-3 grid grid-cols-2 gap-2.5 border-t border-slate-800/80 pt-3 text-center sm:grid-cols-4 sm:gap-3">
@@ -856,6 +876,25 @@
         <div class="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-950/75 p-4 sm:p-5 lg:col-span-5">
           <div>
             <p class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-300">Modo de distribuição das vozes</p>
+            <div id="voiceModeHeadingsTip" role="status" class="mb-2.5 hidden rounded-xl border border-amber-400/45 bg-amber-500/10 p-2.5 text-[11px] text-amber-100">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="font-bold text-amber-200">💡 Capítulos/títulos detectados no seu arquivo</p>
+                  <p id="voiceModeHeadingsTipText" class="mt-0.5 leading-snug text-slate-200">
+                    Seu documento tem títulos bem estruturados — aproveite para alternar narradores automaticamente entre capítulos!
+                  </p>
+                  <div class="mt-1.5 flex flex-wrap gap-1.5">
+                    <button type="button" data-headings-tip-action="aleatoria" class="rounded-md bg-amber-400 px-2 py-1 text-[10px] font-extrabold text-slate-950 hover:bg-amber-300 transition">
+                      🎲 Aleatórias por capítulo
+                    </button>
+                    <button type="button" data-headings-tip-action="escolher" class="rounded-md border border-amber-400/50 bg-slate-900/70 px-2 py-1 text-[10px] font-bold text-amber-200 hover:bg-amber-500/20 transition">
+                      🎯 Escolher por capítulo
+                    </button>
+                  </div>
+                </div>
+                <button type="button" data-headings-tip-dismiss="1" aria-label="Fechar dica" class="shrink-0 rounded px-1 text-[11px] text-slate-400 hover:bg-slate-800 hover:text-white transition">✕</button>
+              </div>
+            </div>
             <div class="space-y-2.5" role="group" aria-label="Modo de distribuição das vozes">
               <!-- MODO 1: VOZ ÚNICA + SUBBOTÕES -->
               <div id="voiceModeGroupUnica" class="voice-mode-group active-mode rounded-xl border border-amber-400 bg-amber-500/10 p-2.5 transition">
@@ -945,7 +984,7 @@
                 class="output-format-btn active-format rounded-xl border border-amber-400 bg-amber-500/10 p-2.5 text-left transition"
               >
                 <div class="text-xs font-bold text-white">🎵 Áudio Único (<span class="output-format-ext font-mono text-amber-300">.mp3</span>)</div>
-                <p class="mt-0.5 text-[10px] text-slate-300">1 arquivo MP3 contínuo.</p>
+                <p class="mt-0.5 text-[10px] text-slate-300">1 MP3 contínuo por arquivo.</p>
               </button>
 
               <button
