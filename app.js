@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * TOCATEXTO — FRONT-END APPLICATION (web_v31_00_dica_vozes_headings)
+ * TOCATEXTO — FRONT-END APPLICATION (web_v32_00_tema_verde_neutro_headings)
  * ============================================================================
  * Sintetizadores de Voz Disponíveis (nomes públicos -> motores internos):
  * 1. Solar (Voz Mais Natural · interno: xttsv2): 44 vozes neurais (18 PT-BR · 26 EN),
@@ -166,7 +166,7 @@
 
   // Estado reativo da sessão do cliente
   const state = {
-    motorServico: "xttsv2", // "xttsv2" | "edge"
+    motorServico: null, // null | "xttsv2" | "edge" (web_v32_00: nenhum pré-selecionado)
     arquivos: [], // Array de { id, file, nome, tamanhoBytes, caracteres, paginas, capitulos: [{numero, titulo}], idioma: 'pt'|'en'|null, idiomaDetectado }
     arquivo: null,
     nomeArquivo: "",
@@ -188,15 +188,15 @@
     validacaoIdiomaTentada: false,
     filtroVoz: "todas",
     velocidade: 1.0,
-    modoVoz: "unica",
-    subModoVoz: "escolher", // "escolher" | "aleatoria"
+    modoVoz: null, // null | "unica" | "por_capitulo"
+    subModoVoz: null, // null | "escolher" | "aleatoria"
     vozId: "borges",
     vozIdPorMotor: {
       xttsv2: { pt: "borges", en: "adam" },
       edge: { pt: "thalita", en: "jenny" },
     },
     vozesCapitulos: {},
-    formatoSaida: "unico",
+    formatoSaida: null, // null | "unico" | "capitulos"
     janelaWhatsappAtiva: false,
     vozTocandoSigla: null,
     vozTocandoIdioma: null,
@@ -522,11 +522,20 @@
     _restaurandoSessao = true;
     try {
       limparCacheSessaoCompleto();
+      state.motorServico = null;
+      state.modoVoz = null;
+      state.subModoVoz = null;
+      state.formatoSaida = null;
+      state.dicaHeadingsDispensada = false;
       state.arquivos = [];
       state.validacaoIdiomaTentada = false;
       state.vozesCapitulos = {};
       state.janelaWhatsappAtiva = false;
       recalcularAgregadosDocumentos();
+      atualizarUiSeletorMotor();
+      atualizarUiModoVoz();
+    atualizarUiFormatoSaida();
+      atualizarUiFormatoSaida();
 
       if (el.fileInput) el.fileInput.value = "";
       if (el.ocrErrorAlert) el.ocrErrorAlert.classList.add("hidden");
@@ -663,7 +672,7 @@
   function atualizarUiFormatoSaida() {
     if (!el.outputFormatBtns) return;
     el.outputFormatBtns.forEach((b) => {
-      const ativo = (b.getAttribute("data-output-format") || "unico") === state.formatoSaida;
+      const ativo = state.formatoSaida !== null && (b.getAttribute("data-output-format") || "unico") === state.formatoSaida;
       b.setAttribute("aria-pressed", ativo ? "true" : "false");
       b.classList.toggle("active-format", ativo);
       b.classList.toggle("border-amber-400", ativo);
@@ -943,6 +952,10 @@
   // ==========================================================================
   function ehEdgeTts() {
     return state.motorServico === "edge";
+  }
+
+  function ehMotorSelecionado() {
+    return state.motorServico === "xttsv2" || state.motorServico === "edge";
   }
 
   function ehModoGratuitoDoacao() {
@@ -1909,30 +1922,49 @@
   }
 
   function atualizarUiSeletorMotor() {
-    const isEdge = ehEdgeTts();
-    // [web_v08_00] Sincroniza a temperatura de cor da Aurora Sonora com o motor selecionado
+    const isXtts = state.motorServico === "xttsv2";
+    const isEdge = state.motorServico === "edge";
+    const tema = isEdge ? "edge" : isXtts ? "xttsv2" : "neutro";
+    // [web_v32_00] Sincroniza a Aurora Sonora com o motor selecionado (verde neutro até o usuário escolher Solar ou Raio)
     if (document.body) {
-      document.body.dataset.engine = isEdge ? "edge" : "xttsv2";
+      document.body.dataset.engine = tema;
     }
-    if (el.engineRadioXtts) el.engineRadioXtts.checked = !isEdge;
+    if (el.engineRadioXtts) el.engineRadioXtts.checked = isXtts;
     if (el.engineRadioEdge) el.engineRadioEdge.checked = isEdge;
-    if (el.engineCardXtts) el.engineCardXtts.classList.toggle("engine-active", !isEdge);
-    if (el.engineCardEdge) el.engineCardEdge.classList.toggle("engine-active", isEdge);
+    if (el.engineCardXtts) {
+      el.engineCardXtts.classList.toggle("engine-active", isXtts);
+      el.engineCardXtts.classList.toggle("border-amber-400/75", isXtts);
+      el.engineCardXtts.classList.toggle("bg-amber-500/10", isXtts);
+      el.engineCardXtts.classList.toggle("border-slate-700/80", !isXtts);
+      el.engineCardXtts.classList.toggle("bg-slate-900/70", !isXtts);
+    }
+    if (el.engineCardEdge) {
+      el.engineCardEdge.classList.toggle("engine-active", isEdge);
+      el.engineCardEdge.classList.toggle("border-cyan-400/75", isEdge);
+      el.engineCardEdge.classList.toggle("bg-cyan-500/10", isEdge);
+      el.engineCardEdge.classList.toggle("border-slate-700/80", !isEdge);
+      el.engineCardEdge.classList.toggle("bg-slate-900/70", !isEdge);
+    }
 
     if (el.catalogEnginePill) {
       if (isEdge) {
         el.catalogEnginePill.textContent = "⚡ Raio · Rápido";
         el.catalogEnginePill.className = "rounded-lg border border-cyan-400/45 bg-cyan-500/15 px-2.5 py-1 font-mono text-[11px] font-bold text-cyan-300";
-      } else {
+      } else if (isXtts) {
         el.catalogEnginePill.textContent = "☀️ Solar · Voz Natural";
         el.catalogEnginePill.className = "rounded-lg border border-amber-400/40 bg-amber-500/10 px-2.5 py-1 font-mono text-[11px] font-bold text-amber-300";
+      } else {
+        el.catalogEnginePill.textContent = "🌿 Escolha Solar ou Raio no Passo 02";
+        el.catalogEnginePill.className = "rounded-lg border border-emerald-400/45 bg-emerald-500/15 px-2.5 py-1 font-mono text-[11px] font-bold text-emerald-300";
       }
     }
 
     if (el.audioSourceStatusText && !state.vozTocandoSigla) {
       el.audioSourceStatusText.textContent = isEdge
         ? "⚡ Amostras reais do sintetizador Raio (voz mais sintética, porém muito clara e ágil — controle de velocidade ativo em tempo real)."
-        : "🔊 Amostras reais do sintetizador Solar (voz mais natural e melhor cadência para leituras longas — controle de velocidade com preservação de tom ativa).";
+        : isXtts
+        ? "🔊 Amostras reais do sintetizador Solar (voz mais natural e melhor cadência para leituras longas — controle de velocidade com preservação de tom ativa)."
+        : "🌿 Selecione Solar ou Raio no Passo 02 para definir o sintetizador — enquanto isso você já pode ouvir prévias das vozes abaixo.";
     }
   }
 
@@ -2577,9 +2609,10 @@
 
   function atualizarUiModoVoz() {
     const ehUnica = state.modoVoz === "unica";
+    const ehCapitulo = state.modoVoz === "por_capitulo";
     const grupos = [
       { box: el.voiceModeGroupUnica, panel: el.subModeUnicaPanel, tag: el.voiceModeTagUnica, ativo: ehUnica },
-      { box: el.voiceModeGroupCapitulo, panel: el.subModeCapituloPanel, tag: el.voiceModeTagCapitulo, ativo: !ehUnica },
+      { box: el.voiceModeGroupCapitulo, panel: el.subModeCapituloPanel, tag: el.voiceModeTagCapitulo, ativo: ehCapitulo },
     ];
 
     grupos.forEach(({ box, panel, tag, ativo }) => {
@@ -2982,7 +3015,23 @@
     const rawRes = await window.mammoth.extractRawText({ arrayBuffer: buffer });
     let htmlRes = { value: "" };
     try {
-      htmlRes = await window.mammoth.convertToHtml({ arrayBuffer: bufferCopiaHtml });
+      const styleMapDocx = [
+        "p[style-name='Título 1'] => h1:fresh",
+        "p[style-name='Título 2'] => h2:fresh",
+        "p[style-name='Título 3'] => h3:fresh",
+        "p[style-name='Título 4'] => h4:fresh",
+        "p[style-name='Titulo 1'] => h1:fresh",
+        "p[style-name='Titulo 2'] => h2:fresh",
+        "p[style-name='Titulo 3'] => h3:fresh",
+        "p[style-name='Titulo 4'] => h4:fresh",
+        "p[style-name='Heading 1'] => h1:fresh",
+        "p[style-name='Heading 2'] => h2:fresh",
+        "p[style-name='Heading 3'] => h3:fresh",
+        "p[style-name='Heading 4'] => h4:fresh",
+        "p[style-name='Title'] => h1:fresh",
+        "p[style-name='Título'] => h1:fresh",
+      ];
+      htmlRes = await window.mammoth.convertToHtml({ arrayBuffer: bufferCopiaHtml, styleMap: styleMapDocx });
     } catch (_) {}
 
     const texto = (rawRes.value || "").trim();
@@ -2999,7 +3048,7 @@
         const headings = docHtml.querySelectorAll("h1, h2, h3, h4");
         headings.forEach((h) => {
           const t = (h.textContent || "").trim().replace(/\s+/g, " ");
-          if (t && t.length >= 2 && t.length <= 110 && !vistos.has(t.toLowerCase())) {
+          if (t && t.length >= 2 && t.length <= 260 && !vistos.has(t.toLowerCase())) {
             vistos.add(t.toLowerCase());
             const tag = (h.tagName || "").toLowerCase();
             if (tag === "h1") niveisDocx.h1++;
@@ -3007,7 +3056,7 @@
             else if (tag === "h3") niveisDocx.h3++;
             capitulosHtml.push({
               numero: capitulosHtml.length + 1,
-              titulo: t.slice(0, 90),
+              titulo: t.slice(0, 120),
             });
           }
         });
@@ -3604,15 +3653,54 @@
     const baldesNaFatia = Math.ceil(maxPartesNaFatia / workersPorFatia);
     const fatorW = workersPorFatia >= 3 && maxPartesNaFatia >= 1 && maxPartesNaFatia <= 2 ? fator2w : 1.0;
 
-    // [web_v31_00] Quando há Daemon Colab ONLINE, setupSeg e pisoMin já refletem apenas o tempo de
-    // descoberta do arquivo pelo Daemon; reduz também o overhead fixo de push/dispatch.
+    // [web_v32_00] Margem operacional dinâmica (aditiva quando todos os Daemons estão OFF;
+    // zerada quando há Daemon ONLINE, mantendo apenas o tempo de descoberta/poll do Daemon).
     const daemonOnline = Boolean(cal.daemon_online);
+    const daemonPollSeg = Math.max(5, Number(cal.daemon_poll_seg) || 15);
+    const margemOpConfig =
+      cal.margem_operacional_config_min !== undefined && Number.isFinite(Number(cal.margem_operacional_config_min))
+        ? Math.max(0, Number(cal.margem_operacional_config_min))
+        : cal.piso_min_config !== undefined && Number.isFinite(Number(cal.piso_min_config))
+        ? Math.max(0, Number(cal.piso_min_config))
+        : Number(CONFIG_COMERCIAL.COM_TEMPO_ATUACAO_MIN ?? 30);
+    const margemOpMin = daemonOnline
+      ? 0
+      : cal.margem_operacional_min !== undefined && Number.isFinite(Number(cal.margem_operacional_min))
+      ? Math.max(0, Number(cal.margem_operacional_min))
+      : margemOpConfig;
+
+    // Quando o motor Solar está em Colab Pro com calibração publicada no heartbeat, espelha `_t_est_lote_colab`
+    if (cal.motor_solar === "colab" && Number(cal.colab_s_byte) > 0) {
+      const cBase = Number(cal.colab_base_seg) >= 0 ? Number(cal.colab_base_seg) : 15.0;
+      const cSByte = Number(cal.colab_s_byte);
+      const cSetup = Number(cal.colab_setup_seg) >= 0 ? Number(cal.colab_setup_seg) : 90.0;
+      const cWorkers = Math.max(1, Number(cal.colab_workers) || Number(cal.daemon_workers) || 7);
+      const cPiso = Math.max(512, Number(cal.colab_piso_bytes) || 3072);
+      const cAlvo = Math.max(cPiso, Number(cal.colab_alvo_bytes) || 4500);
+      const cPart = cal.colab_particionar !== false;
+
+      let nPartesC = 1;
+      let tamPartC = bytesEst;
+      if (cPart && bytesEst > Math.floor(cAlvo * 1.35)) {
+        const brutoC = Math.max(1, Math.round(bytesEst / cAlvo));
+        nPartesC = Math.max(1, Math.min(brutoC, Math.max(1, Math.floor(bytesEst / cPiso))));
+        tamPartC = Math.ceil(bytesEst / nPartesC);
+      }
+      const wEfC = Math.max(1, Math.min(cWorkers, nPartesC));
+      const baldesC = Math.ceil(nPartesC / wEfC);
+      const segSintC = (daemonOnline ? 0 : cSetup) + baldesC * (cBase + cSByte * tamPartC);
+      const extraC = daemonOnline ? daemonPollSeg + 30.0 : 120.0;
+      const margemC = daemonOnline ? 1.1 : Number(cal.margem_seguranca) > 0 ? Number(cal.margem_seguranca) : 1.4;
+      const minBrutoC = (segSintC + extraC) / 60.0;
+      return Math.max(1, Math.ceil(minBrutoC * margemC) + margemOpMin);
+    }
+
     const segSintese = setupSeg + baldesNaFatia * ((baseSeg + sByte * tamParte) * fatorW);
-    const segOverhead = (daemonOnline ? 30 : 120) + 2 * numPartes;
+    const segOverhead = (daemonOnline ? daemonPollSeg + 30 : 120) + 2 * numPartes;
 
     const minutosBrutos = (segSintese + segOverhead) / 60.0;
     const minutosComMargem = Math.ceil(minutosBrutos * margem);
-    return Math.max(pisoMin, minutosComMargem);
+    return Math.max(1, minutosComMargem + margemOpMin);
   }
 
   // [web_v07_00] Estimativa calibrada para Edge TTS em paralelo (Whispr Flow Like Plus: 6 instâncias × blocos 1.200 chars)
@@ -3685,10 +3773,15 @@
           : "Envie seus arquivos para ver uma sugestão proporcional em páginas, ou contribua com qualquer valor via PIX.";
       }
       if (el.generatePixBtn) {
-        el.generatePixBtn.textContent = isEdge
+        const motorSel = ehMotorSelecionado();
+        el.generatePixBtn.textContent = !motorSel
+          ? "🌿 Iniciar Conversão"
+          : isEdge
           ? "⚡ Iniciar Conversão (Raio)"
           : "☀️ Iniciar Conversão (Solar)";
-        el.generatePixBtn.className = isEdge
+        el.generatePixBtn.className = !motorSel
+          ? "w-full rounded-xl bg-gradient-to-r from-emerald-400 to-green-500 px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+          : isEdge
           ? "w-full rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           : "w-full rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50";
       }
@@ -3977,11 +4070,16 @@
       state.previsaoEntregaRotuloModal = "--";
     }
 
+    const motorSel = ehMotorSelecionado();
     if (el.estEngineSummary) {
-      el.estEngineSummary.textContent = isEdge
+      el.estEngineSummary.textContent = !motorSel
+        ? "🌿 Selecione Solar ou Raio"
+        : isEdge
         ? "⚡ Raio (Síntese Rápida)"
         : "☀️ Solar (Voz Natural)";
-      el.estEngineSummary.className = isEdge
+      el.estEngineSummary.className = !motorSel
+        ? "font-mono font-bold text-emerald-300"
+        : isEdge
         ? "font-mono font-bold text-cyan-300"
         : "font-mono font-bold text-amber-300";
     }
@@ -4027,7 +4125,7 @@
       }
     }
 
-    let modoLabel = `Voz: ${state.vozId}`;
+    let modoLabel = state.modoVoz ? `Voz: ${state.vozId}` : "Modo pendente";
     if (state.modoVoz === "unica" && state.subModoVoz === "aleatoria") {
       modoLabel = "Voz única aleatória";
     } else if (state.modoVoz === "por_capitulo" && state.subModoVoz === "aleatoria") {
@@ -4035,13 +4133,19 @@
     } else if (state.modoVoz === "por_capitulo") {
       modoLabel = "Vozes p/ capítulo";
     }
-    const fmtLabel = state.formatoSaida === "capitulos" ? ".zip (capítulos)" : ".mp3 único";
+    const fmtLabel = !state.formatoSaida
+      ? "Formato pendente"
+      : state.formatoSaida === "capitulos"
+      ? ".zip (capítulos)"
+      : ".mp3 único";
     const langLabel = state.idioma === "en" ? "EN" : "PT-BR";
-    const motorLabel = isEdge ? "Raio" : "Solar";
+    const motorLabel = !motorSel ? "Motor pendente" : isEdge ? "Raio" : "Solar";
 
     if (el.estConfigSummary) {
       el.estConfigSummary.textContent = `${motorLabel} · ${langLabel} · ${modoLabel} · ${state.velocidade.toFixed(2)}x · ${fmtLabel}`;
-      el.estConfigSummary.className = isEdge
+      el.estConfigSummary.className = !motorSel
+        ? "font-mono text-right text-emerald-300"
+        : isEdge
         ? "font-mono text-right text-cyan-300"
         : "font-mono text-right text-amber-300";
     }
@@ -4060,13 +4164,19 @@
       }
     }
     if (el.estDeliveryBox && el.estDeliveryLabel) {
-      el.estDeliveryBox.className = isEdge
+      el.estDeliveryBox.className = !motorSel
+        ? "mt-5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4 text-center"
+        : isEdge
         ? "mt-5 rounded-xl border border-cyan-500/35 bg-cyan-500/10 p-4 text-center"
         : "mt-5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-center";
-      el.estDeliveryLabel.className = isEdge
+      el.estDeliveryLabel.className = !motorSel
+        ? "text-[11px] font-semibold uppercase tracking-wider text-emerald-300"
+        : isEdge
         ? "text-[11px] font-semibold uppercase tracking-wider text-cyan-300"
         : "text-[11px] font-semibold uppercase tracking-wider text-amber-300";
-      el.estDeliveryLabel.textContent = isEdge
+      el.estDeliveryLabel.textContent = !motorSel
+        ? "🌿 Previsão aproximada de entrega"
+        : isEdge
         ? "⚡ Síntese rápida Raio — entrega aproximada"
         : "🚀 Previsão aproximada de entrega";
     }
@@ -5067,6 +5177,7 @@
       btn.addEventListener("click", () => {
         const modo = btn.getAttribute("data-voice-mode") || "unica";
         state.modoVoz = modo;
+        if (!state.subModoVoz) state.subModoVoz = "escolher";
         atualizarUiModoVoz();
         renderizarCatalogoVozes();
         renderizarMapeadorCapitulos();
@@ -5238,6 +5349,15 @@
         const pendencias = [];
         if (semArquivo) {
           pendencias.push("enviar ao menos um documento válido (.PDF, .DOCX, .TXT ou .MD) no Passo 01");
+        }
+        if (!ehMotorSelecionado()) {
+          pendencias.push("escolher o sintetizador (Solar ou Raio) no Passo 02");
+        }
+        if (!state.modoVoz || !state.subModoVoz) {
+          pendencias.push("escolher o modo de distribuição das vozes no Passo 03");
+        }
+        if (!state.formatoSaida) {
+          pendencias.push("escolher o formato de entrega (.mp3 único ou .zip por capítulos) no Passo 03");
         }
         if (arquivosSemIdioma.length > 0) {
           state.validacaoIdiomaTentada = true;

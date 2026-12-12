@@ -110,6 +110,18 @@ body.aurora-page[data-engine="edge"] ::selection {
   color: #082f49;
 }
 
+body.aurora-page[data-engine="neutro"] {
+  background-color: #04140e !important;
+  --brand-accent: #10b981;
+  --scrollbar-thumb: #10b981;
+  --focus-ring: #10b981;
+}
+
+body.aurora-page[data-engine="neutro"] ::selection {
+  background-color: #34d399;
+  color: #022c22;
+}
+
 /* Stepper compacto no mobile (1 única barra sticky a 8px do topo; no desktop ancora abaixo do header real) */
 #flowStepper {
   top: 0.5rem;
@@ -145,6 +157,10 @@ body.aurora-page[data-engine="edge"] ::selection {
   transition: opacity 0.85s ease;
 }
 
+.aurora-layer-neutro {
+  opacity: 0;
+}
+
 .aurora-layer-xtts {
   opacity: 1;
 }
@@ -153,7 +169,17 @@ body.aurora-page[data-engine="edge"] ::selection {
   opacity: 0;
 }
 
-body.aurora-page[data-engine="edge"] .aurora-layer-xtts {
+body.aurora-page[data-engine="neutro"] .aurora-layer-neutro {
+  opacity: 1;
+}
+
+body.aurora-page[data-engine="neutro"] .aurora-layer-xtts,
+body.aurora-page[data-engine="neutro"] .aurora-layer-edge {
+  opacity: 0;
+}
+
+body.aurora-page[data-engine="edge"] .aurora-layer-xtts,
+body.aurora-page[data-engine="edge"] .aurora-layer-neutro {
   opacity: 0;
 }
 
@@ -190,6 +216,24 @@ body.aurora-page[data-engine="edge"] .aurora-layer-edge {
     radial-gradient(ellipse 54% 48% at 84% 82%, rgba(16, 185, 129, 0.24) 0%, rgba(16, 185, 129, 0.08) 44%, transparent 74%),
     radial-gradient(ellipse 48% 44% at 52% 46%, rgba(59, 130, 246, 0.24) 0%, rgba(59, 130, 246, 0.08) 44%, transparent 74%),
     radial-gradient(ellipse 46% 42% at 84% 18%, rgba(139, 92, 246, 0.20) 0%, rgba(139, 92, 246, 0.06) 44%, transparent 74%);
+}
+
+/* [web_v32_00] Paleta Verde Neutra (estado inicial sem motor escolhido) — duas camadas estáticas sobrepostas sem animação */
+.aurora-layer-neutro .aurora-frame-a {
+  background:
+    radial-gradient(ellipse 58% 52% at 14% 14%, rgba(16, 185, 129, 0.30) 0%, rgba(16, 185, 129, 0.10) 42%, transparent 74%),
+    radial-gradient(ellipse 54% 48% at 86% 84%, rgba(34, 197, 94, 0.24) 0%, rgba(34, 197, 94, 0.08) 44%, transparent 74%),
+    radial-gradient(ellipse 48% 44% at 52% 48%, rgba(20, 184, 166, 0.18) 0%, rgba(20, 184, 166, 0.05) 45%, transparent 74%),
+    radial-gradient(ellipse 46% 42% at 82% 16%, rgba(5, 150, 105, 0.22) 0%, rgba(5, 150, 105, 0.06) 44%, transparent 74%);
+}
+
+.aurora-layer-neutro .aurora-frame-b {
+  display: block;
+  opacity: 0.72;
+  background:
+    radial-gradient(ellipse 52% 46% at 78% 24%, rgba(52, 211, 153, 0.22) 0%, rgba(52, 211, 153, 0.06) 44%, transparent 74%),
+    radial-gradient(ellipse 50% 44% at 24% 78%, rgba(132, 204, 22, 0.14) 0%, rgba(132, 204, 22, 0.04) 44%, transparent 72%),
+    radial-gradient(ellipse 44% 40% at 48% 20%, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0.04) 45%, transparent 72%);
 }
 
 /* Separação nítida em camadas (Fundo Aurora -> Cards -> Áreas internas) sem backdrop-filter pesado */
@@ -1351,6 +1395,218 @@ body[data-engine="edge"] .voice-gender-badge {
 body[data-engine="edge"] #summaryStickyCard {
   border-color: rgba(56, 189, 248, 0.38) !important;
 }
+/* ==========================================================================
+   [web_v32_00] TEMA VERDE NEUTRO (estado inicial antes de escolher Solar ou Raio)
+   ========================================================================== */
+body[data-engine="neutro"] .engine-brand-icon {
+  background: linear-gradient(135deg, #34d399 0%, #059669 100%) !important;
+  box-shadow: 0 8px 18px -4px rgba(16, 185, 129, 0.35) !important;
+}
+
+body[data-engine="neutro"] .engine-hero-gradient {
+  color: #34d399;
+  background-image: linear-gradient(90deg, #34d399 0%, #10b981 50%, #6ee7b7 100%) !important;
+}
+
+body[data-engine="neutro"] .engine-soft-pill,
+body[data-engine="neutro"] .engine-live-pill {
+  border-color: rgba(52, 211, 153, 0.5) !important;
+  background-color: rgba(16, 185, 129, 0.15) !important;
+  color: #6ee7b7 !important;
+}
+
+body[data-engine="neutro"] .step-card-active {
+  border-color: rgba(52, 211, 153, 0.72) !important;
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.28), 0 14px 34px -8px rgba(16, 185, 129, 0.22);
+}
+
+body[data-engine="neutro"] .step-number-solid,
+body[data-engine="neutro"] .stepper-pill-active .stepper-badge {
+  background-color: #34d399 !important;
+  color: #022c22 !important;
+}
+
+body[data-engine="neutro"] .step-number-soft {
+  background-color: rgba(16, 185, 129, 0.2) !important;
+  color: #6ee7b7 !important;
+}
+
+body[data-engine="neutro"] .stepper-pill-active {
+  border-color: rgba(52, 211, 153, 0.72) !important;
+  background-color: rgba(16, 185, 129, 0.15) !important;
+}
+
+body[data-engine="neutro"] .stepper-pill-active .stepper-eyebrow,
+body[data-engine="neutro"] .stepper-pill-active .step-arrow-cue,
+body[data-engine="neutro"] .engine-accent-arrow,
+body[data-engine="neutro"] .engine-accent-label,
+body[data-engine="neutro"] .engine-accent-legend,
+body[data-engine="neutro"] .engine-accent-text,
+body[data-engine="neutro"] .engine-req-badge {
+  color: #6ee7b7 !important;
+}
+
+body[data-engine="neutro"] .step-connector-active {
+  border-color: rgba(52, 211, 153, 0.52) !important;
+  background-color: rgba(16, 185, 129, 0.12) !important;
+  color: #a7f3d0 !important;
+}
+
+body[data-engine="neutro"] #dropzone:hover {
+  border-color: rgba(52, 211, 153, 0.72) !important;
+}
+
+body[data-engine="neutro"] #dropzone.drag-over {
+  border-color: #34d399 !important;
+  background-color: rgba(16, 185, 129, 0.13) !important;
+}
+
+body[data-engine="neutro"] .dropzone-icon-circle {
+  color: #34d399 !important;
+}
+
+body[data-engine="neutro"] #dropzone:hover .dropzone-icon-circle {
+  background-color: rgba(16, 185, 129, 0.2) !important;
+}
+
+body[data-engine="neutro"] .engine-outline-cta {
+  border-color: rgba(52, 211, 153, 0.5) !important;
+  background-color: rgba(16, 185, 129, 0.15) !important;
+  color: #6ee7b7 !important;
+}
+
+body[data-engine="neutro"] .engine-outline-cta:hover {
+  background-color: #34d399 !important;
+  border-color: #34d399 !important;
+  color: #022c22 !important;
+}
+
+body[data-engine="neutro"] .engine-solid-cta {
+  background-color: #34d399 !important;
+  color: #022c22 !important;
+}
+
+body[data-engine="neutro"] .engine-solid-cta:hover {
+  background-color: #6ee7b7 !important;
+}
+
+body[data-engine="neutro"] .doc-lang-btn.active-doc-lang {
+  background-color: #34d399 !important;
+  color: #022c22 !important;
+}
+
+body[data-engine="neutro"] .doc-lang-btn-pending {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(52, 211, 153, 0.5) !important;
+  color: #a7f3d0 !important;
+}
+
+body[data-engine="neutro"] .doc-lang-toggle-pending:not(.doc-lang-toggle-error) {
+  border-color: rgba(52, 211, 153, 0.65) !important;
+}
+
+body[data-engine="neutro"] .engine-themed-panel {
+  border-color: rgba(52, 211, 153, 0.3) !important;
+}
+
+body[data-engine="neutro"] .engine-badge-box {
+  border-color: rgba(52, 211, 153, 0.55) !important;
+  background-color: rgba(16, 185, 129, 0.13) !important;
+  color: #6ee7b7 !important;
+}
+
+body[data-engine="neutro"] .speed-step-btn:hover {
+  border-color: #34d399 !important;
+  color: #6ee7b7 !important;
+}
+
+body[data-engine="neutro"] .speed-range-slider::-webkit-slider-thumb {
+  background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.36), 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+body[data-engine="neutro"] .speed-range-slider::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 5px rgba(52, 211, 153, 0.46), 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+body[data-engine="neutro"] .speed-range-slider::-moz-range-thumb {
+  background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.36), 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+body[data-engine="neutro"] .speed-preset-btn:hover {
+  border-color: rgba(52, 211, 153, 0.65) !important;
+}
+
+body[data-engine="neutro"] .speed-preset-btn.active-preset {
+  border-color: rgba(52, 211, 153, 0.72) !important;
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+
+body[data-engine="neutro"] .speed-preset-btn.active-preset > span:first-child {
+  color: #6ee7b7 !important;
+}
+
+body[data-engine="neutro"] .voice-mode-group.active-mode {
+  border-color: #34d399 !important;
+  background-color: rgba(16, 185, 129, 0.12) !important;
+}
+
+body[data-engine="neutro"] .voice-mode-group.active-mode .voice-mode-tag {
+  color: #6ee7b7 !important;
+}
+
+body[data-engine="neutro"] .voice-mode-group.active-mode .voice-submode-panel {
+  border-top-color: rgba(52, 211, 153, 0.28) !important;
+}
+
+body[data-engine="neutro"] .voice-submode-btn.active-submode {
+  border-color: #34d399 !important;
+  background-color: rgba(52, 211, 153, 0.2) !important;
+}
+
+body[data-engine="neutro"] .output-format-btn.active-format {
+  border-color: #34d399 !important;
+  background-color: rgba(16, 185, 129, 0.12) !important;
+}
+
+body[data-engine="neutro"] .output-format-btn.active-format .output-format-ext {
+  color: #6ee7b7 !important;
+}
+
+body[data-engine="neutro"] .voice-filter-btn.active-filter {
+  border-color: rgba(52, 211, 153, 0.68) !important;
+  background-color: rgba(16, 185, 129, 0.16) !important;
+  color: #6ee7b7 !important;
+}
+
+body[data-engine="neutro"] .voices-carousel-nav:hover:not(:disabled) {
+  border-color: #34d399 !important;
+  color: #6ee7b7 !important;
+}
+
+body[data-engine="neutro"] .voice-card:not(.playing-voice):hover {
+  border-color: rgba(52, 211, 153, 0.62) !important;
+  box-shadow: 0 12px 26px -8px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(52, 211, 153, 0.24);
+}
+
+body[data-engine="neutro"] .play-voice-btn:not(.is-playing):hover {
+  background-color: #34d399 !important;
+  color: #022c22 !important;
+}
+
+body[data-engine="neutro"] .voice-gender-badge {
+  color: #6ee7b7 !important;
+}
+
+body[data-engine="neutro"] #summaryStickyCard {
+  border-color: rgba(52, 211, 153, 0.38) !important;
+}
+
+body.aurora-page[data-engine="neutro"] .yt-card-center {
+  border-color: rgba(52, 211, 153, 0.55) !important;
+}
+
 
 /* ==========================================================================
    5. MODAL NATIVO (<dialog>) + TOP-LAYER ENTRY/EXIT + SCROLL CONTAINMENT
@@ -1712,6 +1968,10 @@ body.aurora-page[data-engine="edge"] .yt-card-side:focus-within {
     background-color: #eef8fb !important;
   }
 
+  body.aurora-page[data-engine="neutro"] {
+    background-color: #eefaf4 !important;
+  }
+
   /* Paleta Aurora leve para modo claro — cena estática por motor */
   .aurora-layer-xtts .aurora-frame-a {
     background:
@@ -1727,6 +1987,22 @@ body.aurora-page[data-engine="edge"] .yt-card-side:focus-within {
       radial-gradient(ellipse 54% 48% at 84% 82%, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.07) 44%, transparent 74%),
       radial-gradient(ellipse 48% 44% at 52% 46%, rgba(99, 102, 241, 0.18) 0%, rgba(99, 102, 241, 0.05) 44%, transparent 74%),
       radial-gradient(ellipse 46% 42% at 84% 18%, rgba(34, 211, 238, 0.22) 0%, rgba(34, 211, 238, 0.06) 44%, transparent 74%);
+  }
+
+  .aurora-layer-neutro .aurora-frame-a {
+    background:
+      radial-gradient(ellipse 58% 52% at 14% 14%, rgba(16, 185, 129, 0.28) 0%, rgba(16, 185, 129, 0.10) 42%, transparent 74%),
+      radial-gradient(ellipse 54% 48% at 86% 84%, rgba(34, 197, 94, 0.24) 0%, rgba(34, 197, 94, 0.08) 44%, transparent 74%),
+      radial-gradient(ellipse 48% 44% at 52% 48%, rgba(20, 184, 166, 0.18) 0%, rgba(20, 184, 166, 0.06) 45%, transparent 74%),
+      radial-gradient(ellipse 46% 42% at 82% 16%, rgba(52, 211, 153, 0.20) 0%, rgba(52, 211, 153, 0.06) 44%, transparent 74%);
+  }
+
+  .aurora-layer-neutro .aurora-frame-b {
+    display: block;
+    opacity: 0.68;
+    background:
+      radial-gradient(ellipse 52% 46% at 78% 24%, rgba(16, 185, 129, 0.20) 0%, rgba(16, 185, 129, 0.05) 44%, transparent 74%),
+      radial-gradient(ellipse 50% 44% at 24% 78%, rgba(132, 204, 22, 0.16) 0%, rgba(132, 204, 22, 0.04) 44%, transparent 72%);
   }
 
   header.bg-slate-950\/90,
@@ -2211,6 +2487,125 @@ body.aurora-page[data-engine="edge"] .yt-card-side:focus-within {
 
   body[data-engine="edge"] #summaryStickyCard {
     border-color: rgba(2, 132, 199, 0.45) !important;
+  }
+
+  /* [web_v32_00] Tema Verde Neutro no modo claro */
+  body[data-engine="neutro"] .engine-hero-gradient {
+    color: #059669;
+    background-image: linear-gradient(90deg, #047857 0%, #059669 55%, #10b981 100%) !important;
+  }
+
+  body[data-engine="neutro"] .step-card-active {
+    border-color: #059669 !important;
+    box-shadow: 0 0 0 1px rgba(5, 150, 105, 0.25), 0 14px 30px -10px rgba(5, 150, 105, 0.16) !important;
+  }
+
+  body[data-engine="neutro"] .step-number-solid,
+  body[data-engine="neutro"] .stepper-pill-active .stepper-badge {
+    background-color: #059669 !important;
+    color: #ffffff !important;
+  }
+
+  body[data-engine="neutro"] .step-number-soft {
+    background-color: rgba(5, 150, 105, 0.14) !important;
+    color: #047857 !important;
+  }
+
+  body[data-engine="neutro"] .stepper-pill-active {
+    border-color: #059669 !important;
+    background-color: rgba(16, 185, 129, 0.13) !important;
+  }
+
+  body[data-engine="neutro"] .engine-soft-pill,
+  body[data-engine="neutro"] .engine-live-pill {
+    border-color: rgba(5, 150, 105, 0.45) !important;
+    background-color: rgba(16, 185, 129, 0.12) !important;
+    color: #047857 !important;
+  }
+
+  body[data-engine="neutro"] .stepper-pill-active .stepper-eyebrow,
+  body[data-engine="neutro"] .stepper-pill-active .step-arrow-cue,
+  body[data-engine="neutro"] .engine-accent-arrow,
+  body[data-engine="neutro"] .engine-accent-label,
+  body[data-engine="neutro"] .engine-accent-legend,
+  body[data-engine="neutro"] .engine-accent-text,
+  body[data-engine="neutro"] .engine-req-badge {
+    color: #047857 !important;
+  }
+
+  body[data-engine="neutro"] .step-connector-active {
+    background-color: rgba(16, 185, 129, 0.14) !important;
+    border-color: rgba(5, 150, 105, 0.5) !important;
+    color: #065f46 !important;
+  }
+
+  body[data-engine="neutro"] .engine-outline-cta {
+    border-color: rgba(5, 150, 105, 0.5) !important;
+    background-color: rgba(16, 185, 129, 0.12) !important;
+    color: #047857 !important;
+  }
+
+  body[data-engine="neutro"] .engine-outline-cta:hover {
+    background-color: #059669 !important;
+    border-color: #059669 !important;
+    color: #ffffff !important;
+  }
+
+  body[data-engine="neutro"] .engine-solid-cta {
+    background-color: #059669 !important;
+    color: #ffffff !important;
+  }
+
+  body[data-engine="neutro"] .engine-badge-box {
+    border-color: rgba(5, 150, 105, 0.5) !important;
+    background-color: rgba(16, 185, 129, 0.12) !important;
+    color: #047857 !important;
+  }
+
+  body[data-engine="neutro"] .speed-preset-btn.active-preset,
+  body[data-engine="neutro"] .voice-mode-group.active-mode,
+  body[data-engine="neutro"] .voice-submode-btn.active-submode,
+  body[data-engine="neutro"] .output-format-btn.active-format {
+    border-color: #059669 !important;
+    background-color: rgba(16, 185, 129, 0.14) !important;
+    box-shadow: 0 0 0 1px rgba(5, 150, 105, 0.32) !important;
+  }
+
+  body[data-engine="neutro"] .speed-preset-btn.active-preset > span:first-child,
+  body[data-engine="neutro"] .voice-mode-group.active-mode .voice-mode-tag,
+  body[data-engine="neutro"] .output-format-btn.active-format .output-format-ext {
+    color: #047857 !important;
+  }
+
+  body[data-engine="neutro"] .voice-filter-btn.active-filter {
+    border-color: #059669 !important;
+    background-color: rgba(16, 185, 129, 0.15) !important;
+    color: #047857 !important;
+  }
+
+  body[data-engine="neutro"] .voices-carousel-nav:hover:not(:disabled) {
+    border-color: #059669 !important;
+    color: #047857 !important;
+  }
+
+  body[data-engine="neutro"] .voice-card:not(.playing-voice):hover {
+    border-color: #059669 !important;
+    box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(5, 150, 105, 0.35) !important;
+  }
+
+  body[data-engine="neutro"] .doc-lang-btn.active-doc-lang {
+    background-color: #059669 !important;
+    color: #ffffff !important;
+  }
+
+  body[data-engine="neutro"] .doc-lang-btn-pending {
+    color: #065f46 !important;
+    background-color: rgba(16, 185, 129, 0.15) !important;
+    border-color: rgba(5, 150, 105, 0.5) !important;
+  }
+
+  body[data-engine="neutro"] #summaryStickyCard {
+    border-color: rgba(5, 150, 105, 0.45) !important;
   }
 
   .doc-lang-btn {

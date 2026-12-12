@@ -125,10 +125,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body data-engine="xttsv2" class="aurora-page bg-slate-950 text-slate-100 antialiased selection:bg-amber-500 selection:text-slate-950 transition-colors duration-200">
+<body data-engine="neutro" class="aurora-page bg-slate-950 text-slate-100 antialiased selection:bg-emerald-500 selection:text-slate-950 transition-colors duration-200">
 
-  <!-- FUNDO AURORA ESTÁTICO LEVE (web_v21_00: cena única por motor, crossfade apenas na troca Solar ↔ Raio) -->
+  <!-- FUNDO AURORA ESTÁTICO LEVE (web_v32_00: tema verde neutro inicial com 2 camadas estáticas sobrepostas; crossfade ao escolher Solar ou Raio) -->
   <div class="aurora-backdrop" aria-hidden="true">
+    <div class="aurora-layer aurora-layer-neutro">
+      <div class="aurora-frame aurora-frame-a"></div>
+      <div class="aurora-frame aurora-frame-b"></div>
+    </div>
     <div class="aurora-layer aurora-layer-xtts">
       <div class="aurora-frame aurora-frame-a"></div>
     </div>
@@ -508,7 +512,7 @@
           <label
             id="engineCardXtts"
             for="engineRadioXtts"
-            class="engine-choice-card engine-card-xtts engine-active flex cursor-pointer flex-col justify-between rounded-xl border border-amber-400/75 bg-amber-500/10 p-3.5 sm:p-4 transition"
+            class="engine-choice-card engine-card-xtts flex cursor-pointer flex-col justify-between rounded-xl border border-slate-700/80 bg-slate-900/70 p-3.5 sm:p-4 transition hover:border-amber-400/60"
           >
             <div class="flex items-center gap-3 sm:gap-4">
               <!-- Palco do Avatar de Corpo Inteiro — XTTSv2 Solar -->
@@ -623,7 +627,6 @@
                       type="radio"
                       name="audioEngine"
                       value="xttsv2"
-                      checked
                       class="engine-radio mt-1 h-4 w-4 shrink-0"
                     />
                     <div class="min-w-0">
@@ -897,26 +900,26 @@
             </div>
             <div class="space-y-2.5" role="group" aria-label="Modo de distribuição das vozes">
               <!-- MODO 1: VOZ ÚNICA + SUBBOTÕES -->
-              <div id="voiceModeGroupUnica" class="voice-mode-group active-mode rounded-xl border border-amber-400 bg-amber-500/10 p-2.5 transition">
+              <div id="voiceModeGroupUnica" class="voice-mode-group rounded-xl border border-slate-800 bg-slate-900/70 p-2.5 transition hover:border-slate-700">
                 <button
                   type="button"
                   data-voice-mode="unica"
-                  aria-pressed="true"
-                  class="voice-mode-btn active-mode w-full text-left"
+                  aria-pressed="false"
+                  class="voice-mode-btn w-full text-left"
                 >
                   <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-white">🎙️ Voz Única</span>
-                    <span id="voiceModeTagUnica" class="voice-mode-tag font-mono text-[10px] text-amber-300">1 narrador fixo</span>
+                    <span id="voiceModeTagUnica" class="voice-mode-tag font-mono text-[10px] text-slate-400">1 narrador fixo</span>
                   </div>
-                  <p class="mt-0.5 text-[11px] text-slate-300">Um único locutor narra todo o documento do início ao fim.</p>
+                  <p class="mt-0.5 text-[11px] text-slate-400">Um único locutor narra todo o documento do início ao fim.</p>
                 </button>
-                <div id="subModeUnicaPanel" class="voice-submode-panel mt-2 grid grid-cols-2 gap-1.5 border-t border-amber-400/25 pt-2">
+                <div id="subModeUnicaPanel" class="voice-submode-panel mt-2 hidden grid-cols-2 gap-1.5 border-t border-slate-700/60 pt-2">
                   <button
                     type="button"
                     data-voice-parent="unica"
                     data-voice-submode="escolher"
-                    aria-pressed="true"
-                    class="voice-submode-btn active-submode rounded-lg border border-amber-400 bg-amber-400/20 px-2.5 py-1.5 text-left transition"
+                    aria-pressed="false"
+                    class="voice-submode-btn rounded-lg border border-slate-700/80 bg-slate-900/70 px-2.5 py-1.5 text-left transition hover:border-slate-600"
                   >
                     <span class="block text-[11px] font-bold text-white">🎯 Escolher voz</span>
                     <span class="block text-[10px] text-slate-300">Seleciono no catálogo</span>
@@ -980,11 +983,11 @@
               <button
                 type="button"
                 data-output-format="unico"
-                aria-pressed="true"
-                class="output-format-btn active-format rounded-xl border border-amber-400 bg-amber-500/10 p-2.5 text-left transition"
+                aria-pressed="false"
+                class="output-format-btn rounded-xl border border-slate-800 bg-slate-900/70 p-2.5 text-left transition hover:border-slate-700"
               >
-                <div class="text-xs font-bold text-white">🎵 Áudio Único (<span class="output-format-ext font-mono text-amber-300">.mp3</span>)</div>
-                <p class="mt-0.5 text-[10px] text-slate-300">1 MP3 contínuo por arquivo.</p>
+                <div class="text-xs font-bold text-white">🎵 Áudio Único (<span class="output-format-ext font-mono text-slate-400">.mp3</span>)</div>
+                <p class="mt-0.5 text-[10px] text-slate-400">1 MP3 contínuo por arquivo.</p>
               </button>
 
               <button
