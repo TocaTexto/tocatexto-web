@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * TOCATEXTO — FRONT-END APPLICATION (web_v32_01_velocidade_neutro_dica_animacoes)
+ * TOCATEXTO — FRONT-END APPLICATION (web_v32_02_dica_card2_estimativa_paralela)
  * ============================================================================
  * Sintetizadores de Voz Disponíveis (nomes públicos -> motores internos):
  * 1. Solar (Voz Mais Natural · interno: xttsv2): 44 vozes neurais (18 PT-BR · 26 EN),
@@ -3219,14 +3219,6 @@
     const descNiveis = resumo.detalhesNiveis ? ` (${resumo.detalhesNiveis})` : "";
     const qtdTxt = resumo.totalHeadings > 0 ? `${resumo.totalHeadings} títulos/capítulos` : "vários títulos/capítulos";
 
-    if (el.docHeadingsTipCard) {
-      el.docHeadingsTipCard.classList.toggle("hidden", !exibir);
-      if (exibir && el.docHeadingsTipText) {
-        el.docHeadingsTipText.innerHTML =
-          `Detectamos <strong>${qtdTxt}${descNiveis}</strong> bem estruturados no seu documento. ` +
-          `Experimente o modo <strong>Vozes aleatórias por capítulo</strong> ou <strong>Escolher voz por capítulo</strong> para alternar narradores em cada seção.`;
-      }
-    }
     if (el.voiceModeHeadingsTip) {
       el.voiceModeHeadingsTip.classList.toggle("hidden", !exibir);
       if (exibir && el.voiceModeHeadingsTipText) {
@@ -3684,7 +3676,11 @@
       ? Math.max(0, Number(cal.margem_operacional_min))
       : margemOpConfig;
 
-    // Quando o motor Solar está em Colab Pro com calibração publicada no heartbeat, espelha `_t_est_lote_colab`
+    // [web_v32_02] Quando o motor Solar está em Colab Pro com calibração publicada no heartbeat,
+    // espelha `_t_est_lote_colab` levando em conta:
+    // 1) paralelismo real por capítulos/arquivos detectados (ex.: 2 capítulos rodam em 2 workers simultâneos);
+    // 2) fator de contenção de vCPUs no Colab CPU High-RAM (s/B calibrado em carga cheia de ~7 workers
+    //    é ~0.56x mais rápido por worker quando apenas 1-2 workers estão ativos simultaneamente).
     if (cal.motor_solar === "colab" && Number(cal.colab_s_byte) > 0) {
       const cBase = Number(cal.colab_base_seg) >= 0 ? Number(cal.colab_base_seg) : 15.0;
       const cSByte = Number(cal.colab_s_byte);
@@ -3693,18 +3689,35 @@
       const cPiso = Math.max(512, Number(cal.colab_piso_bytes) || 3072);
       const cAlvo = Math.max(cPiso, Number(cal.colab_alvo_bytes) || 4500);
       const cPart = cal.colab_particionar !== false;
+      const bytesUtf8 = Math.max(1, Math.round(bytesEst * 1.05));
+      const numSecoes = Math.max(
+        1,
+        Array.isArray(state.capitulosDetectados) ? state.capitulosDetectados.length : 1,
+        Array.isArray(state.arquivos) ? state.arquivos.length : 1
+      );
 
-      let nPartesC = 1;
-      let tamPartC = bytesEst;
-      if (cPart && bytesEst > Math.floor(cAlvo * 1.35)) {
-        const brutoC = Math.max(1, Math.round(bytesEst / cAlvo));
-        nPartesC = Math.max(1, Math.min(brutoC, Math.max(1, Math.floor(bytesEst / cPiso))));
-        tamPartC = Math.ceil(bytesEst / nPartesC);
+      let nPartesPorTam = 1;
+      if (cPart && bytesUtf8 > Math.floor(cAlvo * 1.35)) {
+        const brutoC = Math.max(1, Math.round(bytesUtf8 / cAlvo));
+        nPartesPorTam = Math.max(1, Math.min(brutoC, Math.max(1, Math.floor(bytesUtf8 / cPiso))));
       }
+      const nPartesC = Math.max(nPartesPorTam, numSecoes);
+      const tamPartC = Math.ceil(bytesUtf8 / nPartesC);
       const wEfC = Math.max(1, Math.min(cWorkers, nPartesC));
       const baldesC = Math.ceil(nPartesC / wEfC);
-      const segSintC = (daemonOnline ? 0 : cSetup) + baldesC * (cBase + cSByte * tamPartC);
-      const extraC = daemonOnline ? daemonPollSeg + 30.0 : 120.0;
+
+      // Escala de contenção CPU High-RAM (apenas quando s/B indica CPU calibrada sob carga multi-worker)
+      let fatorContencao = 1.0;
+      if (cWorkers >= 4 && cSByte >= 0.35 && wEfC < cWorkers) {
+        if (wEfC <= 2) {
+          fatorContencao = 0.56;
+        } else {
+          fatorContencao = Math.min(1.0, 0.56 + 0.44 * ((wEfC - 2) / Math.max(1, cWorkers - 2)));
+        }
+      }
+      const sByteEf = cSByte * fatorContencao;
+      const segSintC = (daemonOnline ? 0 : cSetup) + baldesC * (cBase + sByteEf * tamPartC);
+      const extraC = daemonOnline ? daemonPollSeg + 60.0 : 120.0;
       const margemC = daemonOnline ? 1.1 : Number(cal.margem_seguranca) > 0 ? Number(cal.margem_seguranca) : 1.4;
       const minBrutoC = (segSintC + extraC) / 60.0;
       return Math.max(1, Math.ceil(minBrutoC * margemC) + margemOpMin);
@@ -5920,8 +5933,6 @@
     el.speedPresetBtns = document.querySelectorAll(".speed-preset-btn");
     el.voiceModeGroupUnica = document.getElementById("voiceModeGroupUnica");
     el.voiceModeGroupCapitulo = document.getElementById("voiceModeGroupCapitulo");
-    el.docHeadingsTipCard = document.getElementById("docHeadingsTipCard");
-    el.docHeadingsTipText = document.getElementById("docHeadingsTipText");
     el.voiceModeHeadingsTip = document.getElementById("voiceModeHeadingsTip");
     el.voiceModeHeadingsTipText = document.getElementById("voiceModeHeadingsTipText");
     el.voiceModeTagUnica = document.getElementById("voiceModeTagUnica");
@@ -6324,9 +6335,6 @@
         renderizarMapeadorCapitulos();
         atualizarResumoPedido();
         agendarPersistenciaSessao({ incluirArquivos: false });
-        if (el.voiceModeGroupCapitulo && btn.closest("#docHeadingsTipCard")) {
-          el.voiceModeGroupCapitulo.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
       });
     });
     document.querySelectorAll("[data-headings-tip-dismiss]").forEach((btn) => {
