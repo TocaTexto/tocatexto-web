@@ -2759,3 +2759,195 @@ body.aurora-page[data-engine="edge"] .yt-card-side:focus-within {
     color: #0f172a !important;
   }
 }
+
+/* ==========================================================================
+   [web_v32_01] DICA DE CAPÍTULOS (ALTO CONTRASTE PRETO NEGRITO) + ANIMAÇÕES
+   LEVES DE COMPOSITOR (APENAS transform / opacity — ZERO box-shadow/layout)
+   ========================================================================== */
+.headings-tip-banner {
+  background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%) !important;
+  border: 1.5px solid #d97706 !important;
+  color: #0f172a !important;
+}
+
+.headings-tip-banner .headings-tip-title,
+.headings-tip-banner .headings-tip-body,
+.headings-tip-banner strong {
+  color: #0f172a !important;
+}
+
+.headings-tip-banner .headings-tip-dismiss {
+  color: #0f172a !important;
+}
+
+.headings-tip-banner .headings-tip-dismiss:hover {
+  background-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+.headings-tip-cta-anim {
+  position: relative;
+  overflow: hidden;
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  border: 1px solid #020617 !important;
+  will-change: transform;
+  animation: tipBtnNudge 3.2s ease-in-out infinite;
+}
+
+.headings-tip-cta-anim:hover {
+  background-color: #1e293b !important;
+  animation-play-state: paused;
+}
+
+.headings-tip-cta-anim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+  animation: softSheenSweep 3.2s ease-in-out infinite;
+}
+
+.headings-tip-secondary-btn {
+  background-color: rgba(255, 255, 255, 0.90) !important;
+  color: #0f172a !important;
+  border: 1.5px solid #0f172a !important;
+}
+
+.headings-tip-secondary-btn:hover {
+  background-color: #ffffff !important;
+}
+
+.dice-roll-icon {
+  display: inline-block;
+  transform-origin: center center;
+  will-change: transform;
+  animation: diceTossRoll 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+@keyframes tipBtnNudge {
+  0%, 62%, 100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  70% {
+    transform: translate3d(0, -2.5px, 0) scale(1.035) rotate(-1.2deg);
+  }
+  78% {
+    transform: translate3d(0, -1px, 0) scale(1.02) rotate(1.2deg);
+  }
+  86% {
+    transform: translate3d(0, -1.5px, 0) scale(1.025) rotate(-0.6deg);
+  }
+  94% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes diceTossRoll {
+  0%, 58%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  68% {
+    transform: translate3d(0, -6px, 0) rotate(160deg) scale(1.22);
+  }
+  78% {
+    transform: translate3d(0, 1px, 0) rotate(340deg) scale(0.94);
+  }
+  85% {
+    transform: translate3d(0, -2.5px, 0) rotate(374deg) scale(1.08);
+  }
+  92% {
+    transform: translate3d(0, 0, 0) rotate(360deg) scale(1);
+  }
+}
+
+/* Animação sutil e não intrusiva para os botões de doação (atrai o olhar periférico sem cansar) */
+.donation-cta-btn {
+  position: relative;
+  overflow: hidden;
+  gap: 0.375rem;
+  will-change: transform;
+  animation: donationGentleFloat 4.2s ease-in-out infinite;
+}
+
+.donation-cta-btn:hover,
+.donation-cta-btn:focus-visible {
+  animation-play-state: paused;
+}
+
+.donation-cta-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(167, 243, 208, 0.36) 50%, transparent 78%);
+  transform: translateX(-140%) skewX(-22deg);
+  pointer-events: none;
+  animation: softSheenSweep 4.2s ease-in-out infinite;
+}
+
+.donation-heart-beat {
+  display: inline-block;
+  transform-origin: center center;
+  will-change: transform;
+  animation: donationHeartPulse 4.2s ease-in-out infinite;
+}
+
+@keyframes donationGentleFloat {
+  0%, 58%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  72% {
+    transform: translate3d(0, -2px, 0) scale(1.022);
+  }
+  84% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes donationHeartPulse {
+  0%, 56%, 100% {
+    transform: scale(1);
+  }
+  66% {
+    transform: scale(1.20);
+  }
+  74% {
+    transform: scale(1.0);
+  }
+  82% {
+    transform: scale(1.13);
+  }
+  90% {
+    transform: scale(1);
+  }
+}
+
+@keyframes softSheenSweep {
+  0%, 54% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  62% {
+    opacity: 0.95;
+  }
+  84% {
+    transform: translateX(220%) skewX(-22deg);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(220%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .headings-tip-cta-anim,
+  .headings-tip-cta-anim::after,
+  .dice-roll-icon,
+  .donation-cta-btn,
+  .donation-cta-btn::after,
+  .donation-heart-beat {
+    animation: none !important;
+  }
+}

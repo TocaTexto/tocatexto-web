@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * TOCATEXTO — FRONT-END APPLICATION (web_v32_00_tema_verde_neutro_headings)
+ * TOCATEXTO — FRONT-END APPLICATION (web_v32_01_velocidade_neutro_dica_animacoes)
  * ============================================================================
  * Sintetizadores de Voz Disponíveis (nomes públicos -> motores internos):
  * 1. Solar (Voz Mais Natural · interno: xttsv2): 44 vozes neurais (18 PT-BR · 26 EN),
@@ -188,6 +188,7 @@
     validacaoIdiomaTentada: false,
     filtroVoz: "todas",
     velocidade: 1.0,
+    velocidadeSelecionada: false,
     modoVoz: null, // null | "unica" | "por_capitulo"
     subModoVoz: null, // null | "escolher" | "aleatoria"
     vozId: "borges",
@@ -526,6 +527,8 @@
       state.modoVoz = null;
       state.subModoVoz = null;
       state.formatoSaida = null;
+      state.velocidade = 1.0;
+      state.velocidadeSelecionada = false;
       state.dicaHeadingsDispensada = false;
       state.arquivos = [];
       state.validacaoIdiomaTentada = false;
@@ -534,8 +537,8 @@
       recalcularAgregadosDocumentos();
       atualizarUiSeletorMotor();
       atualizarUiModoVoz();
-    atualizarUiFormatoSaida();
       atualizarUiFormatoSaida();
+      atualizarVelocidade(1.0, false, false, false);
 
       if (el.fileInput) el.fileInput.value = "";
       if (el.ocrErrorAlert) el.ocrErrorAlert.classList.add("hidden");
@@ -582,6 +585,7 @@
       idioma: state.idioma,
       filtroVoz: state.filtroVoz,
       velocidade: state.velocidade,
+      velocidadeSelecionada: Boolean(state.velocidadeSelecionada),
       modoVoz: state.modoVoz,
       subModoVoz: state.subModoVoz,
       vozId: state.vozId,
@@ -733,6 +737,7 @@
         }
         if (typeof meta.velocidade === "number" && Number.isFinite(meta.velocidade)) {
           state.velocidade = normalizarVelocidadeComIma(meta.velocidade, false);
+          state.velocidadeSelecionada = Boolean(meta.velocidadeSelecionada);
         }
 
         if (el.clientName && typeof meta.clientName === "string") {
@@ -759,7 +764,7 @@
         atualizarUiFiltrosVoz();
         atualizarUiModoVoz();
         atualizarUiFormatoSaida();
-        atualizarVelocidade(state.velocidade, false, false);
+        atualizarVelocidade(state.velocidade, false, false, state.velocidadeSelecionada);
         renderizarCatalogoVozes({ preservarScroll: false, animarEntrada: false });
         renderizarMapeadorCapitulos();
         atualizarLinkWhatsappClickToChat();
@@ -1908,7 +1913,7 @@
     }
 
     atualizarUiSeletorMotor();
-    atualizarVelocidade(state.velocidade, false, false);
+    atualizarVelocidade(state.velocidade, false, false, state.velocidadeSelecionada);
     renderizarCatalogoVozes({ preservarScroll: false, animarEntrada: true });
     renderizarMapeadorCapitulos();
     recalcularAgregadosDocumentos();
@@ -2557,16 +2562,20 @@
     return Math.round(val * 100) / 100;
   }
 
-  function atualizarVelocidade(novoValor, aplicarIma = true, acionarAudio = false) {
+  function atualizarVelocidade(novoValor, aplicarIma = true, acionarAudio = false, marcarSelecionada = true) {
     const vel = normalizarVelocidadeComIma(novoValor, aplicarIma);
     state.velocidade = vel;
+    if (marcarSelecionada) {
+      state.velocidadeSelecionada = true;
+    }
+    const escolhida = Boolean(state.velocidadeSelecionada);
 
     if (el.speedSlider) el.speedSlider.value = vel.toFixed(2);
-    if (el.speedDisplayBadge) el.speedDisplayBadge.textContent = `${vel.toFixed(2)}x`;
+    if (el.speedDisplayBadge) el.speedDisplayBadge.textContent = escolhida ? `${vel.toFixed(2)}x` : "Escolha";
 
     el.speedPresetBtns.forEach((btn) => {
       const preset = parseFloat(btn.getAttribute("data-speed-preset"));
-      const ativo = Math.abs(vel - preset) < 0.005;
+      const ativo = escolhida && Math.abs(vel - preset) < 0.005;
       btn.setAttribute("aria-pressed", ativo ? "true" : "false");
       btn.classList.toggle("active-preset", ativo);
       btn.classList.toggle("border-amber-400/60", ativo);
@@ -2590,7 +2599,13 @@
     else if (Math.abs(vel - 1.25) < 0.005) rotuloRitmo = "Rápida — Revisão e ganho de tempo";
 
     if (el.speedHintText) {
-      el.speedHintText.innerHTML = `Ritmo selecionado: <strong class="engine-accent-text text-amber-300">${vel.toFixed(2)}x (${rotuloRitmo})</strong> — Este valor exato será aplicado no sintetizador ${ehEdgeTts() ? "Raio" : "Solar"} e no áudio em reprodução.`;
+      if (!escolhida) {
+        el.speedHintText.innerHTML =
+          'Velocidade ainda não escolhida — selecione <strong class="engine-accent-text text-emerald-300">0.85x</strong>, <strong class="engine-accent-text text-emerald-300">1.00x</strong>, <strong class="engine-accent-text text-emerald-300">1.25x</strong> ou arraste o controle acima.';
+      } else {
+        const nomeMotorVel = ehMotorSelecionado() ? (ehEdgeTts() ? "Raio" : "Solar") : "escolhido";
+        el.speedHintText.innerHTML = `Ritmo selecionado: <strong class="engine-accent-text text-amber-300">${vel.toFixed(2)}x (${rotuloRitmo})</strong> — Este valor exato será aplicado no sintetizador ${nomeMotorVel} e no áudio em reprodução.`;
+      }
     }
 
     aplicarVelocidadeNoAudioAtivo(vel);
@@ -4142,7 +4157,8 @@
     const motorLabel = !motorSel ? "Motor pendente" : isEdge ? "Raio" : "Solar";
 
     if (el.estConfigSummary) {
-      el.estConfigSummary.textContent = `${motorLabel} · ${langLabel} · ${modoLabel} · ${state.velocidade.toFixed(2)}x · ${fmtLabel}`;
+      const velLabel = state.velocidadeSelecionada ? `${state.velocidade.toFixed(2)}x` : "Vel. pendente";
+      el.estConfigSummary.textContent = `${motorLabel} · ${langLabel} · ${modoLabel} · ${velLabel} · ${fmtLabel}`;
       el.estConfigSummary.className = !motorSel
         ? "font-mono text-right text-emerald-300"
         : isEdge
@@ -5356,6 +5372,9 @@
         if (!state.modoVoz || !state.subModoVoz) {
           pendencias.push("escolher o modo de distribuição das vozes no Passo 03");
         }
+        if (!state.velocidadeSelecionada) {
+          pendencias.push("escolher a velocidade de leitura (0.85x, 1.00x, 1.25x ou personalizada) no Passo 03");
+        }
         if (!state.formatoSaida) {
           pendencias.push("escolher o formato de entrega (.mp3 único ou .zip por capítulos) no Passo 03");
         }
@@ -6316,7 +6335,7 @@
         atualizarDicaHeadingsVozes();
       });
     });
-    atualizarVelocidade(1.0, false, false);
+    atualizarVelocidade(1.0, false, false, false);
     atualizarLinkWhatsappClickToChat();
     atualizarFluxoEtapas(1);
     atualizarTextosComerciaisNaUI();

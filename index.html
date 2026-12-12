@@ -367,23 +367,24 @@
         <div id="attachedFilesList" class="mt-3 space-y-1.5 border-t border-slate-800/70 pt-3"></div>
         <div id="docLangValidationError" role="alert" class="mt-2.5 hidden rounded-xl border border-red-500/45 bg-red-950/40 px-3.5 py-2.5 text-xs font-medium text-red-200"></div>
         <!-- [web_v31_00] Dica automática quando PDF/DOCX traz headings/títulos bem estruturados -->
-        <div id="docHeadingsTipCard" role="status" class="mt-2.5 hidden rounded-xl border border-amber-400/45 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-100">
+        <div id="docHeadingsTipCard" role="status" class="headings-tip-banner mt-2.5 hidden rounded-xl px-3.5 py-2.5 text-xs">
           <div class="flex items-start justify-between gap-2">
             <div class="space-y-1">
-              <p class="font-bold text-amber-200">💡 Dica: seu documento tem capítulos/títulos bem estruturados!</p>
-              <p id="docHeadingsTipText" class="text-[11px] leading-relaxed text-slate-200">
+              <p class="headings-tip-title font-extrabold">💡 Dica: seu documento tem capítulos/títulos bem estruturados!</p>
+              <p id="docHeadingsTipText" class="headings-tip-body text-[11px] font-bold leading-relaxed">
                 Detectamos vários títulos organizados neste arquivo. Experimente usar <strong>Vozes aleatórias por capítulo</strong> ou <strong>Escolher uma voz por capítulo</strong> para deixar o audiobook mais dinâmico.
               </p>
               <div class="flex flex-wrap items-center gap-2 pt-1">
-                <button type="button" data-headings-tip-action="aleatoria" class="rounded-lg bg-amber-400 px-2.5 py-1 text-[11px] font-extrabold text-slate-950 hover:bg-amber-300 transition">
-                  🎲 Ativar vozes aleatórias por capítulo
+                <button type="button" data-headings-tip-action="aleatoria" class="headings-tip-cta-anim inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-extrabold transition">
+                  <span class="dice-roll-icon" aria-hidden="true">🎲</span>
+                  <span>Ativar vozes aleatórias por capítulo</span>
                 </button>
-                <button type="button" data-headings-tip-action="escolher" class="rounded-lg border border-amber-400/50 bg-slate-900/70 px-2.5 py-1 text-[11px] font-bold text-amber-200 hover:bg-amber-500/20 transition">
+                <button type="button" data-headings-tip-action="escolher" class="headings-tip-secondary-btn rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold transition">
                   🎯 Escolher voz por capítulo
                 </button>
               </div>
             </div>
-            <button type="button" data-headings-tip-dismiss="1" aria-label="Fechar dica" class="shrink-0 rounded-md px-1.5 py-0.5 text-xs text-slate-400 hover:bg-slate-800 hover:text-white transition">✕</button>
+            <button type="button" data-headings-tip-dismiss="1" aria-label="Fechar dica" class="headings-tip-dismiss shrink-0 rounded-md px-1.5 py-0.5 text-xs font-extrabold transition">✕</button>
           </div>
         </div>
 
@@ -851,11 +852,11 @@
               <button
                 type="button"
                 data-speed-preset="1.00"
-                aria-pressed="true"
-                class="speed-preset-btn active-preset flex flex-col items-center rounded-lg border border-amber-400/60 bg-amber-500/10 px-2 py-2 text-center transition hover:border-amber-400 sm:px-2.5"
+                aria-pressed="false"
+                class="speed-preset-btn flex flex-col items-center rounded-lg border border-slate-800 bg-slate-900/90 px-2 py-2 text-center transition hover:border-amber-400/60 sm:px-2.5"
               >
-                <span class="font-mono text-xs font-bold text-amber-300">🚶 1.00x · Normal</span>
-                <span class="text-[11px] text-slate-300">Leitura natural fluida</span>
+                <span class="font-mono text-xs font-bold text-white">🚶 1.00x · Normal</span>
+                <span class="text-[11px] text-slate-400">Leitura natural fluida</span>
               </button>
               <button
                 type="button"
@@ -870,7 +871,7 @@
           </div>
 
           <p id="speedHintText" class="mt-2 text-xs text-slate-300">
-            Ritmo selecionado: <strong class="engine-accent-text text-amber-300">1.00x (Normal)</strong> — Mexa no controle acima para ouvir automaticamente uma voz aleatória nesta velocidade.
+            Velocidade ainda não escolhida — selecione <strong class="engine-accent-text text-emerald-300">0.85x</strong>, <strong class="engine-accent-text text-emerald-300">1.00x</strong>, <strong class="engine-accent-text text-emerald-300">1.25x</strong> ou arraste o controle acima.
           </p>
         </div>
 
@@ -879,23 +880,24 @@
         <div class="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-950/75 p-4 sm:p-5 lg:col-span-5">
           <div>
             <p class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-300">Modo de distribuição das vozes</p>
-            <div id="voiceModeHeadingsTip" role="status" class="mb-2.5 hidden rounded-xl border border-amber-400/45 bg-amber-500/10 p-2.5 text-[11px] text-amber-100">
+            <div id="voiceModeHeadingsTip" role="status" class="headings-tip-banner mb-2.5 hidden rounded-xl p-2.5 text-[11px]">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <p class="font-bold text-amber-200">💡 Capítulos/títulos detectados no seu arquivo</p>
-                  <p id="voiceModeHeadingsTipText" class="mt-0.5 leading-snug text-slate-200">
+                  <p class="headings-tip-title font-extrabold">💡 Capítulos/títulos detectados no seu arquivo</p>
+                  <p id="voiceModeHeadingsTipText" class="headings-tip-body mt-0.5 font-bold leading-snug">
                     Seu documento tem títulos bem estruturados — aproveite para alternar narradores automaticamente entre capítulos!
                   </p>
                   <div class="mt-1.5 flex flex-wrap gap-1.5">
-                    <button type="button" data-headings-tip-action="aleatoria" class="rounded-md bg-amber-400 px-2 py-1 text-[10px] font-extrabold text-slate-950 hover:bg-amber-300 transition">
-                      🎲 Aleatórias por capítulo
+                    <button type="button" data-headings-tip-action="aleatoria" class="headings-tip-cta-anim inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[10px] font-extrabold transition">
+                      <span class="dice-roll-icon" aria-hidden="true">🎲</span>
+                      <span>Aleatórias por capítulo</span>
                     </button>
-                    <button type="button" data-headings-tip-action="escolher" class="rounded-md border border-amber-400/50 bg-slate-900/70 px-2 py-1 text-[10px] font-bold text-amber-200 hover:bg-amber-500/20 transition">
+                    <button type="button" data-headings-tip-action="escolher" class="headings-tip-secondary-btn rounded-md px-2 py-1 text-[10px] font-extrabold transition">
                       🎯 Escolher por capítulo
                     </button>
                   </div>
                 </div>
-                <button type="button" data-headings-tip-dismiss="1" aria-label="Fechar dica" class="shrink-0 rounded px-1 text-[11px] text-slate-400 hover:bg-slate-800 hover:text-white transition">✕</button>
+                <button type="button" data-headings-tip-dismiss="1" aria-label="Fechar dica" class="headings-tip-dismiss shrink-0 rounded px-1 text-[11px] font-extrabold transition">✕</button>
               </div>
             </div>
             <div class="space-y-2.5" role="group" aria-label="Modo de distribuição das vozes">
@@ -1395,7 +1397,7 @@
               type="button"
               class="donation-cta-btn mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-400/50 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500 hover:text-slate-950"
             >
-              <span aria-hidden="true">💚</span>
+              <span class="donation-heart-beat" aria-hidden="true">💚</span>
               <span>Quero doar via PIX</span>
             </button>
           </div>
@@ -1654,7 +1656,8 @@
               type="button"
               class="donation-cta-btn inline-flex shrink-0 items-center justify-center rounded-lg border border-emerald-400/50 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500 hover:text-slate-950"
             >
-              💚 Apoiar via PIX
+              <span class="donation-heart-beat" aria-hidden="true">💚</span>
+              <span>Apoiar via PIX</span>
             </button>
           </div>
         </div>
